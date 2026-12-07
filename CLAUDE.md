@@ -1,0 +1,45 @@
+# Persian vocabulary trainer (course 38126, HUJI)
+
+A study site for the vocabulary of "Elementary Modern Standard Persian – Part 1".
+Live at https://jonathan-samuelson.github.io/persian-vocab/ . The owner talks in Hebrew; answer in Hebrew.
+
+## How it fits together
+
+| Part | Where | Notes |
+|---|---|---|
+| Site (static) | `docs/` | Served by GitHub Pages from branch `main`, folder `/docs`. A push to `main` goes live in about a minute. |
+| Vocabulary data | `docs/js/vocab.js` | **Generated** – never edit by hand. |
+| Vocabulary source | `tools/build_vocab.py` | All words, sources and categories live here as Python data. |
+| Database | Supabase project `zxtrjykeonpnbpklcpns` (Free plan, no card) | Users, PIN hashes, progress. Schema: `supabase/schema.sql`. |
+| Keep-alive | `.github/workflows/keepalive.yml` | Pings Supabase every 3 days so the free project never pauses. |
+| Owner guide (Hebrew) | `SETUP.md` | Setup, admin, lockout, emergency unlock. |
+
+Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js` (Supabase RPC + a localStorage demo backend), `js/match.js` (lenient answer checking), `js/config.js` (URL + publishable key; empty values = demo mode).
+
+## Updating the vocabulary
+
+1. Edit `tools/build_vocab.py`: add a source code to `SRC`, then rows with `w(category, 'SRC1 SRC2', [(fa, translit, hebrew), ...])` for words and `v(type, 'SRC', [(fa, translit, hebrew, present_stem), ...])` for verbs.
+2. Regenerate: `python -I tools/build_vocab.py <some-temp-dir> docs/js/vocab.js` (also writes `vocab.json` and `persian_vocab.csv` into the temp dir).
+3. **Item IDs must stay stable** – progress is stored per ID. Word ID = `w:` + Persian + `|` + transliteration (+`|cl` for numeratives); verb ID = `v:` + Persian infinitive. Changing the Persian or transliteration of an existing item silently resets everyone's progress on it. Change Hebrew meanings and sources freely.
+4. Source codes: `L…` = official word lists (counted as "in the lists"), `P…`/`S`/`F` = presentations, class material, announcements, `H…` = assignments, `Q…` = quizzes/exams. The first letter decides the filter group and chip colour in `app.js`.
+5. Words the teacher did not translate are marked `own` (shown as "תרגום שלי").
+
+## Course material
+
+- Moodle: https://moodle.huji.ac.il/2026-27/course/view.php?id=3737 (the owner is signed in through Chrome).
+- Local copies of the course files the site is built from: `~/Downloads/persian_course/` (`index.txt` maps numbers to file names; `update-2026-12/` holds units 16–19).
+- To check for new material: list every activity on the course page, compare activity IDs with those already covered (see `SRC` in `tools/build_vocab.py`), and compare file names, revision numbers and byte sizes of old files. Teacher files are `mod_resource` / `mod_assign/introattachment`; `assignsubmission_file` is the owner's own work – skip it.
+- Also read the Announcements forum and look at images inside presentations: words can hide in both.
+
+## Testing
+
+- Demo mode: copy `docs/` somewhere, blank out `config.js`, serve with `python -m http.server`. Everything is stored in the browser; class code `demo`; first registered user is admin.
+- Never register test users on the live site with Hebrew names from a Windows shell (the console mangles them); use the browser, and delete test users afterwards in the Supabase SQL Editor.
+
+## Rules
+
+- Never type a user's PIN or any password into the live site; let the owner do it.
+- Only the publishable key belongs in the repo. Never read, copy or use the `service_role`/secret key.
+- `schema.sql` is safe to re-run (keeps data). SQL-only helpers: `select public.make_admin('full name');` and `select public.unlock_user('full name');`.
+- Changes go on a branch; merge to `main` (which deploys) only with the owner's OK.
+- Don't publish course content anywhere else without asking: the repo is public and contains the teacher's word lists.

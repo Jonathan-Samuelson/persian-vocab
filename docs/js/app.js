@@ -4,12 +4,12 @@
   const V = window.VOCAB, S = V.sources, Api = window.Api;
   const ALL = [...V.words.map(x => ({ ...x, kind: 'word' })), ...V.verbs.map(x => ({ ...x, kind: 'verb' }))];
   const BY_ID = new Map(ALL.map(x => [x.id, x]));
-  const ORDER_W = ['שם עצם', 'שם תואר', 'כינוי גוף / רמז', 'מילת יחס', 'מילת שאלה', 'מספר', 'נומרטיב (מילית מנייה)', 'תואר פועל / זמן', 'מילות קישור וביטויים'];
+  const ORDER_W = ['שם עצם', 'שם תואר', 'כינוי גוף / רמז', 'מילת יחס', 'מילת שאלה', 'מספר', 'נומרטיב (מילית מנייה)', 'תואר פועל / זמן', 'ימות השבוע', 'מילות קישור וביטויים'];
   const ORDER_V = ['פועל פשוט', 'פועל מורכב'];
   const SRC_GROUPS = [
     ['רשימות מילים', k => k[0] === 'L'],
-    ['מצגות וחומרי שיעור', k => k[0] === 'P' || k === 'S'],
-    ['מטלות ובוחן', k => k[0] === 'H' || k === 'QZ'],
+    ['מצגות וחומרי שיעור', k => k[0] === 'P' || k === 'S' || k === 'F'],
+    ['מטלות, בחנים ומבחנים לדוגמה', k => k[0] === 'H' || k[0] === 'Q'],
   ];
   const ERR = {
     BAD_CLASS_CODE: 'קוד הכיתה שגוי. בקש אותו ממנהל האתר.',
@@ -268,11 +268,12 @@
       for (const [c, verb] of groups) {
         const rows = ALL.filter(x => x.cat === c && pass(x)); if (!rows.length) continue; n += rows.length;
         html += `<section class="group"><h2>${verb ? 'פעלים · ' : ''}${esc(c)}<small>${rows.length}</small></h2><div class="tbl"><table>
-          <thead><tr><th>פרסית</th><th class="tr">תעתיק</th><th>תרגום</th>${verb ? '<th>גזע עבר</th>' : ''}${session ? '<th>אצלי</th>' : ''}<th>מקור</th></tr></thead><tbody>
-          ${rows.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}${x.inList ? '' : '<span class="new">לא ברשימה</span>'}</td>${verb ? `<td class="stem">${esc(x.stem)}</td>` : ''}${session ? `<td>${stBadge(statusOf(x.id))}</td>` : ''}<td class="src">${x.src.map(chip).join('')}</td></tr>`).join('')}
+          <thead><tr><th>פרסית</th><th class="tr">תעתיק</th><th>תרגום</th>${verb ? '<th>גזע עבר</th><th>גזע הווה</th>' : ''}${session ? '<th>אצלי</th>' : ''}<th>מקור</th></tr></thead><tbody>
+          ${rows.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}${x.inList ? '' : '<span class="new">לא ברשימה</span>'}${x.own ? '<span class="own" title="המורה לא תרגמה את המילה הזו; התרגום שלנו">תרגום שלי</span>' : ''}</td>${verb ? `<td class="stem">${esc(x.stem)}</td><td class="stem">${esc(x.pres || '')}</td>` : ''}${session ? `<td>${stBadge(statusOf(x.id))}</td>` : ''}<td class="src">${x.src.map(chip).join('')}</td></tr>`).join('')}
           </tbody></table></div></section>`;
       }
-      $('#v-out').innerHTML = html || '<p class="muted" style="padding:30px;text-align:center">אין פריטים שמתאימים לסינון הזה.</p>';
+      $('#v-out').innerHTML = (html || '<p class="muted" style="padding:30px;text-align:center">אין פריטים שמתאימים לסינון הזה.</p>') +
+        '<p class="muted" style="margin-top:24px;font-size:.85rem;max-width:70ch">"תרגום שלי": מילים מטקסטים ומהודעות שהמורה לא תרגמה; התרגום שלנו, כדאי לבדוק אותו. גזעי ההווה לקוחים מרשימת הפעלים הכוללת של המורה (יח׳ 17) ומהרשימות והמצגות; לפעלים שלא מופיעים שם הם הושלמו לפי הדקדוק הרגיל.</p>';
       $('#v-count').textContent = n + ' מוצגים';
       $$('[data-tab]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === st.tab));
       $$('[data-f]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.f === st.f));
@@ -395,7 +396,7 @@
     const cur = q.queue[0], x = cur.x, dir = cur.dir, faPrompt = dir === 'fa-he';
     const pct = Math.round(100 * q.done / Math.max(1, q.total));
     const trLine = (q.s.translit && faPrompt) ? `<div class="tr">${esc(x.tr)}</div>` : '';
-    const meta = `<div class="meta">${esc(x.cat)}${x.kind === 'verb' && x.stem ? ' · גזע עבר: <span class="fa">' + esc(x.stem) + '</span>' : ''}</div>`;
+    const meta = `<div class="meta">${esc(x.cat)}${x.kind === 'verb' && x.stem ? ' · גזע עבר: <span class="fa">' + esc(x.stem) + '</span>' : ''}${x.kind === 'verb' && x.pres ? ' · גזע הווה: <span class="fa">' + esc(x.pres) + '</span>' : ''}${x.own ? ' · תרגום שלי' : ''}</div>`;
     const promptHtml = `<div class="prompt ${faPrompt ? 'fa' : 'he'}" ${faPrompt ? 'dir="rtl" lang="fa"' : ''}>${esc(promptOf(x, dir))}</div>${trLine}`;
     const answerHtml = `<div class="answer"><div class="big ${faPrompt ? '' : 'fa'}" ${faPrompt ? '' : 'lang="fa"'}>${esc(answerOf(x, dir))}</div>${!faPrompt && q.s.translit ? `<div class="tr">${esc(x.tr)}</div>` : ''}${meta}</div>`;
     let body = '';
