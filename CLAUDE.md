@@ -24,6 +24,10 @@ Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js
 4. Source codes: `L…` = official word lists (counted as "in the lists"), `P…`/`S`/`F` = presentations, class material, announcements, `H…` = assignments, `Q…` = quizzes/exams. The first letter decides the filter group and chip colour in `app.js`.
 5. Words the teacher did not translate are marked `own` (shown as "תרגום שלי").
 
+## Printable booklet
+
+`python -I tools/build_print.py <chrome.exe> <out.pdf> [work_dir]` builds an A4 PDF of every word grouped by source (2 columns, contents with page numbers, rows never split across pages). Use Chrome: headless Edge produces nothing on this machine. Never commit the PDF (the repo is public); `*.pdf` is git-ignored.
+
 ## Course material
 
 - Moodle: https://moodle.huji.ac.il/2026-27/course/view.php?id=3737 (the owner is signed in through Chrome).
