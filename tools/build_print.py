@@ -33,7 +33,8 @@ def row(x):
     if x['kind'] == 'verb':
         stems = f'<span class="st">עבר <b lang="fa">{esc(x["stem"])}</b> · הווה <b lang="fa">{esc(x.get("pres", ""))}</b></span>'
     return (f'<div class="r{" v" if x["kind"] == "verb" else ""}"><span class="fa" lang="fa">{esc(x["fa"])}</span>'
-            f'<span class="tr" dir="ltr">{esc(x["tr"])}</span><span class="he">{he}{stems}</span></div>')
+            f'<span class="tx"><span class="hb">{esc(x.get("heb", ""))}</span><span class="tr" dir="ltr">{esc(x["tr"])}</span></span>'
+            f'<span class="he">{he}{stems}</span></div>')
 
 def build_html(d, pages=None):
     items = [dict(x, kind='word') for x in d['words']] + [dict(x, kind='verb') for x in d['verbs']]
@@ -80,9 +81,11 @@ h3 {{ font-size: 10.6pt; margin: 0 0 .8mm; padding: .5mm 0 .6mm; border-bottom: 
 h3 small {{ font-weight: 400; color: #777; font-size: 8pt; }}
 .mk {{ font-size: 1pt; color: #fff; }}
 .keep, .r {{ break-inside: avoid; }}
-.r {{ display: grid; grid-template-columns: 30% 24% 1fr; column-gap: 1.6mm; align-items: baseline; padding: .3mm 0; border-bottom: .15mm solid #e4e4e4; }}
+.r {{ display: grid; grid-template-columns: 27% 27% 1fr; column-gap: 1.6mm; align-items: baseline; padding: .2mm 0; border-bottom: .15mm solid #e4e4e4; }}
 .r .fa {{ font-weight: 700; font-size: 10.6pt; line-height: 1.22; overflow-wrap: anywhere; }}
-.r .tr {{ font-style: italic; color: #555; font-size: 8pt; line-height: 1.15; text-align: left; overflow-wrap: anywhere; }}
+.r .tx {{ display: flex; flex-direction: column; }}
+.r .hb {{ font-size: 9.2pt; line-height: 1.2; color: #1d5e63; overflow-wrap: anywhere; }}
+.r .tr {{ font-style: italic; color: #666; font-size: 6.8pt; line-height: 1.05; text-align: right; overflow-wrap: anywhere; }}
 .r .he {{ font-size: 9pt; line-height: 1.2; }}
 .r .st {{ display: block; font-size: 7.5pt; line-height: 1.15; color: #555; }}
 .r .st b {{ font-weight: 700; font-size: 8.4pt; color: #222; }}
@@ -91,7 +94,7 @@ h3 small {{ font-weight: 400; color: #777; font-size: 8pt; }}
 <div class="cover">
   <h1>אוצר מילים פרסית 38126 – לפי מקור</h1>
   <p class="sub">פרסית למתחילים, חלק א׳ · כל המילים מכל קובץ במודל, יחידות 1–19 · {len(items)} פריטים, {total} שורות ({len(S)} מקורות). מילה שמופיעה בכמה מקורות מופיעה תחת כל אחד מהם.</p>
-  <div class="legend"><span>בכל שורה: <b lang="fa">פרסית</b> · תעתיק · תרגום</span><span>בפעלים: גזע עבר · גזע הווה</span>
+  <div class="legend"><span>בכל שורה: <b lang="fa">פרסית</b> · תעתיק עברי מנוקד (ומתחתיו לטיני) · תרגום</span><span>בפעלים: גזע עבר · גזע הווה</span>
     <span><span class="own">†</span> = המורה לא תרגמה; התרגום שלנו</span><span>המספר הקטן ליד כל כותרת = מספר הפריטים</span></div>
   <div class="toc">{"".join(toc)}</div>
 </div>

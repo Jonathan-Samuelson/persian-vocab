@@ -289,9 +289,16 @@ for x in verbs:
     last = parts[-1]
     x['pres'] = PRES.get(x['fa']) or (' '.join(parts[:-1] + [PRES[last]]) if last in PRES else '')
     if not x['pres']: print('no present stem for', x['fa'], file=sys.stderr)
+# Pointed Hebrew transliteration, generated from the Latin one (rules in tools/hebrew_translit.py).
+# HEB_OVERRIDE: Persian -> hand-written Hebrew transliteration, for any word the rules get wrong.
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location('hebrew_translit', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hebrew_translit.py'))
+_ht = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_ht)
+HEB_OVERRIDE = {}
 for x in words + verbs:
     x['inList'] = any(s.startswith('L') for s in x['src'])
     if not x['own']: x.pop('own')
+    x['heb'] = HEB_OVERRIDE.get(x['fa']) or _ht.to_hebrew(x['tr'])
 unused = [k for k in SRC if not any(k in x['src'] for x in words + verbs)]
 assert not unused, f'sources with no items: {unused}'
 for x in words: x['id'] = 'w:' + x['fa'] + '|' + x['tr'] + ('|cl' if x['cat'].startswith('נומרטיב') else '')
@@ -303,7 +310,7 @@ if len(sys.argv) > 2:
     open(sys.argv[2], 'w', encoding='utf8').write('// Generated from the course files. Do not edit by hand.\nwindow.VOCAB = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 json.dump(data, open(os.path.join(out, 'vocab.json'), 'w', encoding='utf8'), ensure_ascii=False)
 with open(os.path.join(out, 'persian_vocab.csv'), 'w', encoding='utf-8-sig', newline='') as f:
-    c = csv.writer(f); c.writerow(['סוג','קטגוריה','פרסית','תעתיק','עברית','גזע עבר','גזע הווה','ברשימת המילים?','תרגום שלי?','מקורות'])
-    for x in words: c.writerow(['מילה', x['cat'], x['fa'], x['tr'], x['he'], '', '', 'כן' if x['inList'] else 'לא', 'כן' if x.get('own') else '', ' | '.join(SRC[s] for s in x['src'])])
-    for x in verbs: c.writerow(['פועל', x['cat'], x['fa'], x['tr'], x['he'], x['stem'], x['pres'], 'כן' if x['inList'] else 'לא', 'כן' if x.get('own') else '', ' | '.join(SRC[s] for s in x['src'])])
+    c = csv.writer(f); c.writerow(['סוג','קטגוריה','פרסית','תעתיק','תעתיק עברי','עברית','גזע עבר','גזע הווה','ברשימת המילים?','תרגום שלי?','מקורות'])
+    for x in words: c.writerow(['מילה', x['cat'], x['fa'], x['tr'], x['heb'], x['he'], '', '', 'כן' if x['inList'] else 'לא', 'כן' if x.get('own') else '', ' | '.join(SRC[s] for s in x['src'])])
+    for x in verbs: c.writerow(['פועל', x['cat'], x['fa'], x['tr'], x['heb'], x['he'], x['stem'], x['pres'], 'כן' if x['inList'] else 'לא', 'כן' if x.get('own') else '', ' | '.join(SRC[s] for s in x['src'])])
 print(len(words), 'words', sum(x['inList'] for x in words), 'in lists;', len(verbs), 'verbs', sum(x['inList'] for x in verbs), 'in lists')

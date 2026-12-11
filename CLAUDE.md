@@ -23,6 +23,7 @@ Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js
 3. **Item IDs must stay stable** – progress is stored per ID. Word ID = `w:` + Persian + `|` + transliteration (+`|cl` for numeratives); verb ID = `v:` + Persian infinitive. Changing the Persian or transliteration of an existing item silently resets everyone's progress on it. Change Hebrew meanings and sources freely.
 4. Source codes: `L…` = official word lists (counted as "in the lists"), `P…`/`S`/`F` = presentations, class material, announcements, `H…` = assignments, `Q…` = quizzes/exams. The first letter decides the filter group and chip colour in `app.js`.
 5. Words the teacher did not translate are marked `own` (shown as "תרגום שלי").
+6. Every item also gets `heb`, a pointed Hebrew transliteration generated from the Latin one by `tools/hebrew_translit.py` (conventions in its docstring). Fix a wrong one with `HEB_OVERRIDE` in `build_vocab.py`, not by hand in `vocab.js`.
 
 ## Printable booklet
 

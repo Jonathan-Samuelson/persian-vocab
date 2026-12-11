@@ -259,7 +259,10 @@
       if (st.f === 'new' && x.inList) return false;
       if (session && st.status !== 'all' && String(statusOf(x.id)) !== st.status) return false;
       if (st.src && !x.src.includes(st.src)) return false;
-      if (st.q) { const q = st.q.toLowerCase(); if (!(x.fa + ' ' + x.tr + ' ' + x.he).toLowerCase().includes(q)) return false; }
+      if (st.q) {   // nikud is ignored on both sides, so "מאדר" finds מָאדַר
+        const strip = t => t.toLowerCase().replace(/[֑-ׇ׳']/g, '');
+        if (!strip(x.fa + ' ' + x.tr + ' ' + (x.heb || '') + ' ' + x.he).includes(strip(st.q))) return false;
+      }
       return true;
     };
     function draw() {
@@ -268,8 +271,8 @@
       for (const [c, verb] of groups) {
         const rows = ALL.filter(x => x.cat === c && pass(x)); if (!rows.length) continue; n += rows.length;
         html += `<section class="group"><h2>${verb ? 'פעלים · ' : ''}${esc(c)}<small>${rows.length}</small></h2><div class="tbl"><table>
-          <thead><tr><th>פרסית</th><th class="tr">תעתיק</th><th>תרגום</th>${verb ? '<th>גזע עבר</th><th>גזע הווה</th>' : ''}${session ? '<th>אצלי</th>' : ''}<th>מקור</th></tr></thead><tbody>
-          ${rows.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}${x.inList ? '' : '<span class="new">לא ברשימה</span>'}${x.own ? '<span class="own" title="המורה לא תרגמה את המילה הזו; התרגום שלנו">תרגום שלי</span>' : ''}</td>${verb ? `<td class="stem">${esc(x.stem)}</td><td class="stem">${esc(x.pres || '')}</td>` : ''}${session ? `<td>${stBadge(statusOf(x.id))}</td>` : ''}<td class="src">${x.src.map(chip).join('')}</td></tr>`).join('')}
+          <thead><tr><th>פרסית</th><th>תעתיק עברי</th><th class="tr">תעתיק לטיני</th><th>תרגום</th>${verb ? '<th>גזע עבר</th><th>גזע הווה</th>' : ''}${session ? '<th>אצלי</th>' : ''}<th>מקור</th></tr></thead><tbody>
+          ${rows.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="hb">${esc(x.heb || '')}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}${x.inList ? '' : '<span class="new">לא ברשימה</span>'}${x.own ? '<span class="own" title="המורה לא תרגמה את המילה הזו; התרגום שלנו">תרגום שלי</span>' : ''}</td>${verb ? `<td class="stem">${esc(x.stem)}</td><td class="stem">${esc(x.pres || '')}</td>` : ''}${session ? `<td>${stBadge(statusOf(x.id))}</td>` : ''}<td class="src">${x.src.map(chip).join('')}</td></tr>`).join('')}
           </tbody></table></div></section>`;
       }
       $('#v-out').innerHTML = (html || '<p class="muted" style="padding:30px;text-align:center">אין פריטים שמתאימים לסינון הזה.</p>') +
@@ -291,9 +294,18 @@
 
   // ---------- practice ----------
   let quiz = null;
-  const DEFAULT_SETUP = { sources: ['L1', 'L2', 'L3', 'L4'], kind: 'all', which: 'unknown', dir: 'fa-he', mode: 'cards', size: '20', translit: true };
+  const DEFAULT_SETUP = { sources: ['L1', 'L2', 'L3', 'L4'], kind: 'all', which: 'unknown', dir: 'fa-he', mode: 'cards', size: '20', trmode: 'heb' };
   const setupKey = () => 'fa-setup-' + (session ? session.name : '~guest');
-  function getSetup() { const s = Object.assign({}, DEFAULT_SETUP, ls.get(setupKey(), {})); s.sources = s.sources.filter(k => S[k]); return s; }
+  function getSetup() {
+    const saved = ls.get(setupKey(), {});
+    const s = Object.assign({}, DEFAULT_SETUP, saved); s.sources = s.sources.filter(k => S[k]);
+    if (!saved.trmode && saved.translit === false) s.trmode = 'none';   // setups saved before the Hebrew transliteration existed
+    delete s.translit;
+    return s;
+  }
+  // Transliteration lines under a Persian word, per the practice setting: heb | latin | both | none
+  const trLines = (x, mode) => (mode === 'heb' || mode === 'both' ? `<div class="hb">${esc(x.heb || '')}</div>` : '') +
+    (mode === 'latin' || mode === 'both' ? `<div class="tr">${esc(x.tr)}</div>` : '');
   function saveSetup(s) { ls.set(setupKey(), s); }
   function pool(s) {
     return ALL.filter(x => x.src.some(k => s.sources.includes(k)))
@@ -326,7 +338,7 @@
             <div class="field"><label>אילו פריטים</label>${seg('which', [['unknown', 'מה שעוד לא ✓'], ['learning', 'רק מה שטעיתי בו'], ['all', 'הכול']])}</div>
             <div class="field"><label>סוג</label>${seg('kind', [['all', 'מילים ופעלים'], ['words', 'רק מילים'], ['verbs', 'רק פעלים']])}</div>
             <div class="field"><label>כמה בסבב</label>${seg('size', [['10', '10'], ['20', '20'], ['50', '50'], ['all', 'הכול']])}</div>
-            <div class="field"><label for="p-tr">תעתיק לטיני</label><label class="row" style="font-weight:400"><input type="checkbox" id="p-tr" ${s.translit ? 'checked' : ''}> להציג תעתיק ליד המילה הפרסית</label></div>
+            <div class="field"><label>תעתיק מתחת למילה הפרסית</label>${seg('trmode', [['heb', 'עברי מנוקד'], ['latin', 'לטיני'], ['both', 'שניהם'], ['none', 'בלי']])}</div>
           </div>
         </div>
         <div class="startbar"><button class="btn primary" id="p-start">התחל תרגול</button><span class="muted" id="p-count"></span></div>
@@ -334,7 +346,6 @@
     const NOTES = { cards: 'רואים מילה, הופכים את הכרטיס ומסמנים בעצמכם ✓ או ✗. השיטה המומלצת.', mc: 'בוחרים את התשובה הנכונה מתוך 4.', type: 'מקלידים את התשובה. טעות קטנה באות אחת או החלפת סדר של שתי אותיות עדיין נחשבת נכונה.' };
     function sync() {
       s.sources = $$('.srcgrid input:checked', el).map(i => i.value);
-      s.translit = $('#p-tr').checked;
       const n = pool(s).length, take = s.size === 'all' ? n : Math.min(n, +s.size);
       $('#p-count').textContent = s.sources.length ? (n ? `${take} פריטים בסבב (מתוך ${n} מתאימים)` : 'אין פריטים מתאימים. נסה לבחור "הכול" או מקורות נוספים.') : 'בחר לפחות מקור אחד.';
       $('#p-start').disabled = !n;
@@ -345,7 +356,6 @@
       s[g.dataset.name] = b.dataset.v; $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); sync();
     }));
     $$('.srcgrid input', el).forEach(i => i.onchange = sync);
-    $('#p-tr').onchange = sync;
     $$('[data-gall]', el).forEach(b => b.onclick = () => { $$('.srcgrid', el)[+b.dataset.gall].querySelectorAll('input').forEach(i => i.checked = true); sync(); });
     $$('[data-gnone]', el).forEach(b => b.onclick = () => { $$('.srcgrid', el)[+b.dataset.gnone].querySelectorAll('input').forEach(i => i.checked = false); sync(); });
     $('#p-all').onclick = () => { $$('.srcgrid input', el).forEach(i => i.checked = true); sync(); };
@@ -395,10 +405,10 @@
     if (q.finished) return renderSummary(el);
     const cur = q.queue[0], x = cur.x, dir = cur.dir, faPrompt = dir === 'fa-he';
     const pct = Math.round(100 * q.done / Math.max(1, q.total));
-    const trLine = (q.s.translit && faPrompt) ? `<div class="tr">${esc(x.tr)}</div>` : '';
+    const trLine = faPrompt ? trLines(x, q.s.trmode) : '';
     const meta = `<div class="meta">${esc(x.cat)}${x.kind === 'verb' && x.stem ? ' · גזע עבר: <span class="fa">' + esc(x.stem) + '</span>' : ''}${x.kind === 'verb' && x.pres ? ' · גזע הווה: <span class="fa">' + esc(x.pres) + '</span>' : ''}${x.own ? ' · תרגום שלי' : ''}</div>`;
     const promptHtml = `<div class="prompt ${faPrompt ? 'fa' : 'he'}" ${faPrompt ? 'dir="rtl" lang="fa"' : ''}>${esc(promptOf(x, dir))}</div>${trLine}`;
-    const answerHtml = `<div class="answer"><div class="big ${faPrompt ? '' : 'fa'}" ${faPrompt ? '' : 'lang="fa"'}>${esc(answerOf(x, dir))}</div>${!faPrompt && q.s.translit ? `<div class="tr">${esc(x.tr)}</div>` : ''}${meta}</div>`;
+    const answerHtml = `<div class="answer"><div class="big ${faPrompt ? '' : 'fa'}" ${faPrompt ? '' : 'lang="fa"'}>${esc(answerOf(x, dir))}</div>${!faPrompt ? trLines(x, q.s.trmode) : ''}${meta}</div>`;
     let body = '';
     if (q.s.mode === 'cards') {
       body = `<div class="card flip" id="card" role="button" tabindex="0" aria-label="הפוך כרטיס">${promptHtml}${q.flipped ? answerHtml : '<div class="hint">לחצו על הכרטיס או על רווח כדי לראות את התשובה</div>'}</div>
@@ -485,7 +495,7 @@
         ${session
           ? '<p class="muted" style="margin:0">ההתקדמות נשמרה. מילים שסימנתם ✓ בתשובה האחרונה עליהן מסומנות כ"ידוע".</p>'
           : '<p class="banner guest" style="margin:0">במצב אורח ההתקדמות לא נשמרת. כדי לשמור אותה ולהמשיך מאותה נקודה בפעם הבאה, <a href="#login">היכנסו</a> או <a href="#register">צרו משתמש</a>.</p>'}
-        ${missed.length ? `<h3>מילים לחזור עליהן</h3><div class="tbl"><table><tbody>${missed.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}</td><td>${stBadge(statusOf(x.id))}</td></tr>`).join('')}</tbody></table></div>` : '<p>בלי טעויות. כל הכבוד!</p>'}
+        ${missed.length ? `<h3>מילים לחזור עליהן</h3><div class="tbl"><table><tbody>${missed.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="hb">${esc(x.heb || '')}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}</td><td>${stBadge(statusOf(x.id))}</td></tr>`).join('')}</tbody></table></div>` : '<p>בלי טעויות. כל הכבוד!</p>'}
         <div class="row">
           ${missed.length ? '<button class="btn primary" id="s-again">תרגל שוב את הטעויות</button>' : ''}
           <button class="btn ${missed.length ? '' : 'primary'}" id="s-new">סבב חדש</button>

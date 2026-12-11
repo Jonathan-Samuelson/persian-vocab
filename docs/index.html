@@ -105,6 +105,7 @@ td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
 td.fa{font-family:var(--font-fa);font-size:1.3rem;font-weight:600;white-space:nowrap}
 td.tr{direction:ltr;text-align:left;color:var(--muted);font-style:italic;white-space:nowrap}
+td.hb{font-size:1.02rem;color:var(--accent);white-space:nowrap}
 td.stem{font-family:var(--font-fa);color:var(--muted);white-space:nowrap}
 td.src{font-size:.8rem}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -138,6 +139,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .card .prompt.fa{font-size:2.6rem;font-weight:700;line-height:1.4}
 .card .prompt.he{font-size:1.9rem;font-weight:700}
 .card .tr{direction:ltr;color:var(--muted);font-style:italic}
+.card .hb{color:var(--accent);font-size:1.15rem}
 .card .answer{border-top:1px dashed var(--line);padding-top:12px;margin-top:6px;width:100%}
 .card .answer .big{font-size:1.6rem;font-weight:700}
 .card .answer .big.fa{font-size:2.2rem}
@@ -172,6 +174,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.9rem;z-index:20}
 @media (max-width:640px){
   td.tr,th.tr{display:none}
+  td.hb{white-space:normal;font-size:.95rem}
+  td.src{min-width:7rem}
   .card .prompt.fa{font-size:2.1rem}
   .choices{grid-template-columns:1fr}
   .prog{grid-template-columns:1fr auto}
