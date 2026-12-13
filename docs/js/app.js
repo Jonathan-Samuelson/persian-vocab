@@ -13,7 +13,7 @@
   ];
   const ERR = {
     BAD_CLASS_CODE: 'קוד הכיתה שגוי. בקש אותו ממנהל האתר.',
-    BAD_NAME: 'כתוב שם מלא: שם פרטי ושם משפחה (3 עד 60 תווים).',
+    BAD_NAME: 'כתוב שם מלא: שם פרטי ושם משפחה, באותיות בלבד (3 עד 60 תווים; מותר גם מקף וגרש).',
     BAD_PIN: 'הקוד האישי צריך להיות 4 ספרות.',
     FULL: 'ההרשמה סגורה: הגענו למספר המשתמשים המרבי.',
     NAME_TAKEN: 'השם הזה כבר רשום. אם זה אתה, עבור ל"כניסה" והקלד את הקוד האישי שלך.',
@@ -201,7 +201,9 @@
     return $('#view');
   }
 
+  const FRAMED = window.top !== window.self;   // see the clickjacking guard in boot()
   function route() {
+    if (FRAMED) return;
     const [h, sub] = location.hash.slice(1).split('/');   // #practice/grammar = the grammar part of practice
     if (h === 'login' || h === 'register') {
       if (session) return go('#practice');
@@ -543,7 +545,7 @@
   const gUser = () => session ? session.name : '~guest';
   const gMarks = () => ls.get('fa-gmarks-' + gUser(), {});   // question id -> 2 knew it, 1 did not
   function gSetup() {
-    const s = Object.assign({ topics: [], which: 'unknown', order: 'mix', size: '10' }, ls.get('fa-gsetup-' + gUser(), {}));
+    const s = Object.assign({ topics: [], which: 'unknown', order: 'mix', size: '10', answer: 'note' }, ls.get('fa-gsetup-' + gUser(), {}));
     s.topics = s.topics.filter(t => G_TOPIC.has(t));
     return s;
   }
@@ -579,6 +581,8 @@
             <div class="field"><label>אילו שאלות</label>${seg('which', [['unknown', 'מה שעוד לא ✓'], ['learning', 'רק מה שלא ידעתי'], ['all', 'הכול']])}</div>
             <div class="field"><label>סדר</label>${seg('order', [['mix', 'מעורבב'], ['seq', 'לפי הסדר']])}</div>
             <div class="field"><label>כמה בסבב</label>${seg('size', [['10', '10'], ['20', '20'], ['all', 'הכול']])}</div>
+            <div class="field"><label>איך עונים</label>${seg('answer', [['note', 'במחברת או בעל פה'], ['type', 'הקלדה במקלדת']])}
+              <small id="g-kbd">כדי להקליד בפרסית צריך מקלדת פרסית במחשב או בטלפון. ב־Windows: הגדרות ← זמן ושפה ← שפה ואזור ← הוספת שפה ← فارسی. לחצי רווח יש כפתור מתחת לתיבת הכתיבה.</small></div>
           </div>
           <p class="muted" style="margin:12px 0 0;font-size:.85rem">הסימונים "ידעתי" ו"לא ידעתי" נשמרים רק בדפדפן הזה.</p>
         </div>
@@ -598,6 +602,7 @@
         : `${why}, אז אפשר לתרגל את כולן: ${take(cnt.all)} שאלות בסבב.`;
       $('#g-start').textContent = fallback ? 'התחל עם כל השאלות' : 'התחל תרגול';
       $('#g-start').disabled = !n && !fallback;
+      $('#g-kbd').hidden = s.answer !== 'type';
       ls.set('fa-gsetup-' + gUser(), s);
     }
     $$('.seg[data-name]', el).forEach(g => $$('button', g).forEach(b => b.onclick = () => {
@@ -629,39 +634,115 @@
     gScroll();
   }
 
+  // ---- typed answers: compare what the learner typed with the prepared answer ----
+  const gText = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; };
+  const gClean = s => s.replace(/[·\/—–()«»:؛;"״!.,،؟?]/g, ' ');
+  // Strict form: only vowel marks, Arabic letter shapes and spacing are normalized.
+  const gStrict = s => gClean(s).replace(/[\u064B-\u065F\u0670\u0640\u0591-\u05C7]/g, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک')
+    .replace(/\s+/g, ' ').trim();
+  const gLoose = s => window.Match.norm(gClean(s));   // also ignores spaces, half-spaces and آ/ا
+  // "دو (تا) برادر" is accepted with and without the bracketed word.
+  const gVariants = t => [...new Set([t, t.replace(/\([^)]*\)/g, ' '), t.replace(/[()]/g, ' ')])];
+  // Is the expected answer Persian (and so checkable), or an explanation in Hebrew?
+  const gIsFa = q => { const t = q.a.map(([h]) => gText(h)).join(' '); return q.a[0][1] === 1 || (/[\u0600-\u06FF]/.test(t) && !/[\u0590-\u05FF]/.test(t)); };
+  function gCheck(input, q) {
+    if (!gIsFa(q)) return { verdict: 'self', input, html: esc(input.trim()) };
+    const lines = q.a.map(([html]) => gText(html));
+    const whole = lines.flatMap(gVariants);
+    const split = lines.flatMap(t => t.split(/\s[·\/—]\s/)), parts = split.flatMap(gVariants);
+    const strict = gStrict(input), loose = gLoose(input);
+    if (!loose) return { verdict: 'none', input, html: esc(input.trim()) };
+    const looseWhole = whole.map(gLoose).filter(Boolean);
+    let verdict = 'none';
+    if (whole.some(v => gStrict(v) === strict)) verdict = 'exact';
+    else if (looseWhole.includes(loose)) verdict = 'almost';
+    else {
+      // Several parts typed, e.g. "۴۸, ۳۶۵" for a four-part answer: each one must match a part.
+      const multi = split.length > lines.length;
+      const typedParts = input.split(multi ? /\s*[·\/\n،,]\s*/ : /\s*[·\/\n]\s*/).map(gLoose).filter(Boolean);
+      const looseParts = new Set(parts.map(gLoose));
+      if (typedParts.length && typedParts.every(p => looseParts.has(p) || looseWhole.includes(p))) verdict = 'part';
+    }
+    if (verdict === 'none' && looseWhole.some(t => window.Match.distance(loose, t) <= Math.max(1, Math.floor(t.length / 8)))) verdict = 'close';
+    // Words of the input that are not words of the prepared answer get marked
+    // (each half of a half-spaced word such as می‌روم counts as a word too).
+    const known = new Set();
+    lines.forEach(t => gClean(t).split(/\s+/).forEach(w => { [w, ...w.split('\u200c')].forEach(p => { const k = gLoose(p); if (k) known.add(k); }); }));
+    const words = input.trim().split(/(\s+)/).map(w => {
+      if (/^\s+$/.test(w) || verdict === 'exact' || verdict === 'almost') return esc(w);
+      const k = gLoose(w);
+      return k && !known.has(k) ? `<mark class="gx">${esc(w)}</mark>` : esc(w);
+    }).join('');
+    return { verdict, input, html: words };
+  }
+  const G_VERDICT = {
+    exact: ['ok', '✓ זהה לתשובה המוכנה.'],
+    almost: ['ok', '✓ כמעט זהה: ההבדל רק ברווחים, בחצאי רווח או ב־آ/ا. השוו לתשובה.'],
+    part: ['ok', '✓ תואם לאחת האפשרויות או לחלק מהתשובה. אם בשאלה היו כמה חלקים, בדקו שעניתם על כולם.'],
+    close: ['near', 'קרוב מאוד, אבל לא זהה. בדקדוק אות אחת יכולה לשנות הכול (למשל סיומת הגוף: نوشتی ≠ نوشتیم), אז השוו בעיון. מה שמסומן לא מופיע כך בתשובה המוכנה.'],
+    none: ['off', 'לא זהה לתשובה המוכנה, ומה שמסומן לא מופיע בה. לפעמים יש יותר מדרך נכונה אחת, אז השוו בעצמכם.'],
+    self: ['near', 'זו שאלת הסבר, אז אין בדיקה אוטומטית. השוו את מה שכתבתם לתשובה.'],
+  };
+
   function renderGCard(el) {
     const g = gq, q = g.queue[g.i], t = G_TOPIC.get(q.t);
     const pct = Math.round(100 * g.i / g.queue.length);
+    const faAns = gIsFa(q);
+    const typing = g.s.answer === 'type';
+    const sug = g.typed ? (G_VERDICT[g.typed.verdict][0] === 'ok' ? 'yes' : g.typed.verdict === 'none' ? 'no' : '') : '';
     const ans = `<div class="gans" id="g-ans" tabindex="-1"><div class="glabel">התשובה</div>
       ${q.a.map(([html, fa]) => fa ? `<p class="fa" lang="fa" dir="rtl">${html}</p>` : `<p>${html}</p>`).join('')}
       ${q.w ? `<p class="why">${q.w}</p>` : ''}</div>`;
+    const you = g.typed ? `<div class="gyou"><div class="glabel">כתבת</div>
+      <p ${faAns ? 'class="fa" lang="fa"' : ''} dir="rtl">${g.typed.html}</p>
+      <div class="gverdict ${G_VERDICT[g.typed.verdict][0]}">${G_VERDICT[g.typed.verdict][1]}</div></div>` : '';
+    const form = `<form class="gtype" id="g-form">
+        <label class="glabel" for="g-in">התשובה שלך</label>
+        <textarea id="g-in" rows="2" dir="rtl" ${faAns ? 'lang="fa" class="fa"' : ''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+          placeholder="${faAns ? 'הקלידו בפרסית' : 'הקלידו את התשובה'}"></textarea>
+        <div class="row gtools">${faAns ? '<button type="button" class="btn small" id="g-zwnj" title="מוסיף חצי רווח (‌) במקום הסמן">חצי רווח</button>' : ''}<span class="hint">Enter לבדיקה · Shift+Enter לשורה חדשה</span></div>
+        <div class="row"><button class="btn primary big" type="submit">בדיקה</button><button type="button" class="linkbtn" id="g-show">לא יודע/ת, להציג תשובה</button></div>
+      </form>`;
     el.innerHTML = `<div class="quiz gquiz">
       <div class="qtop"><span>${g.i + 1} / ${g.queue.length}</span><div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div><span>✓ ${g.right} · ✗ ${g.wrong}</span><button class="linkbtn" id="g-stop">סיום</button></div>
       <div class="gcard">
         <div class="gtopic">${faRuns(t.unit + ' · ' + t.title)}</div>
         <div class="gq">${q.q}</div>
         ${q.h ? `<div class="ghint">רמז: ${q.h}</div>` : ''}
-        ${g.shown ? ans : ''}
+        ${g.shown ? you + ans : typing ? form : ''}
       </div>
       ${g.shown
-        ? `<div class="marks"><button class="mark no" id="m-no">✗ לא ידעתי <small class="muted">(1)</small></button><button class="mark yes" id="m-yes">✓ ידעתי <small class="muted">(2)</small></button></div>
+        ? `<div class="marks"><button class="mark no${sug === 'no' ? ' sug' : ''}" id="m-no">✗ לא ידעתי <small class="muted">(1)</small></button><button class="mark yes${sug === 'yes' ? ' sug' : ''}" id="m-yes">✓ ידעתי <small class="muted">(2)</small></button></div>
+           ${g.typed ? '<p class="hint gsug">ההחלטה שלכם: הבדיקה האוטומטית רק מציעה, והכפתור המודגש הוא ההצעה שלה.</p>' : ''}
            <a class="glink" href="${esc(t.link)}" target="_blank" rel="noopener">לקרוא שוב על הנושא בעמוד הדקדוק ↗</a>`
-        : `<div class="gsolve"><button class="btn primary big" id="g-show">פתרתי · הצג תשובה</button><span class="hint">קודם פותרים לבד, במחברת או בעל פה. אפשר גם ללחוץ על רווח.</span></div>`}
+        : typing ? '' : `<div class="gsolve"><button class="btn primary big" id="g-show">פתרתי · הצג תשובה</button><span class="hint">קודם פותרים לבד, במחברת או בעל פה. אפשר גם ללחוץ על רווח.</span></div>`}
     </div>`;
     $('#g-stop').onclick = () => { g.finished = true; renderGrammar(el); };
     if (g.shown) {
       $('#m-no').onclick = () => gMark(false); $('#m-yes').onclick = () => gMark(true);
       $('#g-ans').focus({ preventScroll: true });
       $('.marks', el).scrollIntoView({ block: 'nearest' });   // the answer and the two buttons, without hunting for them
+      return;
     }
-    else $('#g-show').onclick = () => { g.shown = true; renderGCard(el); };
+    $('#g-show').onclick = () => { g.shown = true; renderGCard(el); };
+    if (!typing) return;
+    const ta = $('#g-in'), f = $('#g-form');
+    f.onsubmit = ev => {
+      ev.preventDefault();
+      if (!ta.value.trim()) { ta.focus(); return; }
+      g.typed = gCheck(ta.value, q); g.shown = true; renderGCard(el);
+    };
+    ta.onkeydown = ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); f.requestSubmit(); } };
+    const z = $('#g-zwnj');
+    if (z) z.onclick = () => { ta.setRangeText('\u200c', ta.selectionStart, ta.selectionEnd, 'end'); ta.focus(); };
+    ta.focus({ preventScroll: true });
   }
 
   function gMark(ok) {
     const g = gq, q = g.queue[g.i], m = gMarks();
     m[q.id] = ok ? 2 : 1; ls.set('fa-gmarks-' + gUser(), m);
     if (ok) g.right++; else { g.wrong++; g.missed.push(q); }
-    g.i++; g.shown = false;
+    g.i++; g.shown = false; g.typed = null;
     if (g.i >= g.queue.length) g.finished = true;
     renderGrammar($('#view'));
     gScroll();
@@ -771,7 +852,8 @@
     const stamp = () => new Date().toISOString().slice(0, 10);
     $('#a-backup').onclick = async () => { try { const d = await Api.adminExport(session.token); download(`persian-backup-${stamp()}.json`, JSON.stringify(d, null, 1), 'application/json'); } catch (e) { toast(errText(e)); } };
     $('#a-csv').onclick = () => {
-      const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+      // A cell that starts with = + - @ would run as a formula in Excel, so it gets a leading ' (CSV injection).
+      const q = v => { let t = String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
       const lines = [['שם', 'ידועות', 'בלמידה', 'תשובות', 'נרשם', 'פעיל לאחרונה'].map(q).join(',')]
         .concat(users.map(u => [u.name, u.known, u.learning, u.answers, fmtDate(u.created_at), fmtDate(u.last_seen)].map(q).join(',')));
       download(`persian-users-${stamp()}.csv`, '﻿' + lines.join('\r\n'), 'text/csv');
@@ -807,6 +889,13 @@
 
   // ---------- boot ----------
   (async function boot() {
+    // Clickjacking guard: another site could show this one inside an invisible frame and trick
+    // a signed-in user into clicking buttons. GitHub Pages cannot send the header that forbids
+    // framing, so the app refuses to run inside a frame and offers a direct link instead.
+    if (FRAMED) {
+      app.innerHTML = `<div class="login panel"><h2>האתר נפתח בתוך אתר אחר</h2><p>מטעמי אבטחה האתר לא פועל בתוך מסגרת.</p><a class="btn primary" href="${esc(location.href)}" target="_blank" rel="noopener">לפתוח את האתר ישירות</a></div>`;
+      return;
+    }
     if (!session) return route();   // visitors land on the site as guests
     try {
       const me = await Api.whoami(session.token);
@@ -815,7 +904,8 @@
       route();
     } catch (e) {
       if (e.code === 'SESSION_EXPIRED') { session = null; ls.del('fa-session'); go('#login', false); return renderLogin(ERR.SESSION_EXPIRED, 'login'); }
-      app.innerHTML = `<div class="login panel"><h2>אי אפשר להתחבר כרגע</h2><p>${esc(errText(e))}</p><button class="btn primary" onclick="location.reload()">נסה שוב</button></div>`;
+      app.innerHTML = `<div class="login panel"><h2>אי אפשר להתחבר כרגע</h2><p>${esc(errText(e))}</p><button class="btn primary" id="retry">נסה שוב</button></div>`;
+      $('#retry').onclick = () => location.reload();   // no inline onclick: the page's security policy forbids inline scripts
     }
   })();
 })();

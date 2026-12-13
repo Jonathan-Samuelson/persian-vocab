@@ -59,11 +59,14 @@
   function admin(d, t) { const u = sessionUser(d, t); if (!u.is_admin) throw new ApiError('NOT_ADMIN'); return u; }
   const rows = (d, id) => Object.entries(d.progress[id] || {}).map(([item_id, p]) => ({ item_id, ...p }));
 
+  const L = 'a-zA-Z\u00C0-\u024F\u05D0-\u05EA\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC';
+  const NAME_RE = new RegExp('^[' + L + '][' + L + "\u05B0-\u05C7\u05F3\u2019' .-]*$");
   const demo = {
     async register(name, pin, code) {
       const d = db(); const n = String(name || '').trim().replace(/\s+/g, ' ');
       if (String(code || '').trim() !== d.settings.class_code) throw new ApiError('BAD_CLASS_CODE');
       if (n.length < 3 || n.length > 60 || !n.includes(' ')) throw new ApiError('BAD_NAME');
+      if (!NAME_RE.test(n)) throw new ApiError('BAD_NAME');   // same rule as register() in schema.sql
       if (!/^[0-9]{4}$/.test(pin)) throw new ApiError('BAD_PIN');
       if (d.users.length >= d.settings.max_users) throw new ApiError('FULL');
       if (d.users.some(u => u.name_key === norm(n))) throw new ApiError('NAME_TAKEN');

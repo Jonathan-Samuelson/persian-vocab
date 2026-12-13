@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Security: only this site's own scripts may run, and the page may talk only to the Supabase project in js/config.js.
+     If you move to another Supabase project, change the address in connect-src too. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://zxtrjykeonpnbpklcpns.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>אוצר מילים פרסית 38126</title>
 <meta name="description" content="תרגול אוצר המילים של פרסית למתחילים 38126: כרטיסיות, מבחן אמריקאי ומעקב התקדמות אישי.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -149,6 +153,20 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn.big{padding:12px 28px;font-size:1.05rem;border-radius:12px}
 .glink{align-self:center;font-size:.9rem;color:var(--accent)}
 .gmiss{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.gtype{border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.gtype textarea{width:100%;font:inherit;font-size:1.1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);resize:vertical}
+.gtype textarea.fa{font-family:var(--font-fa);font-size:1.35rem;line-height:1.7}
+.gtype .glabel,.gyou .glabel{font-size:.8rem;font-weight:700;color:var(--muted)}
+.gyou{border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.gyou p{margin:0;line-height:1.7}
+.gyou p.fa{font-size:1.35rem}
+.gyou mark.gx{background:var(--bad-soft);color:var(--bad);border-radius:4px;padding:0 2px}
+.mark.sug{box-shadow:0 0 0 3px var(--surface),0 0 0 6px currentColor}
+.gsug{margin:0;text-align:center}
+.gverdict{font-size:.92rem;font-weight:600;border-radius:8px;padding:6px 10px}
+.gverdict.ok{background:var(--good-soft);color:var(--good)}
+.gverdict.near{background:var(--gold-soft);color:var(--gold)}
+.gverdict.off{background:var(--bad-soft);color:var(--bad)}
 .startbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 
 /* quiz */

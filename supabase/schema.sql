@@ -15,6 +15,11 @@
 --    run in the SQL Editor:  select public.unlock_user('full name');
 --  * The user cap (default 30, max 30) and the class code are enforced
 --    here, on the server.
+--  * Limits against filling the free database: at most 10 sessions per
+--    user (older ones are dropped), at most 3000 progress rows per user,
+--    and progress ids must look like the site's own ids (w:... or v:...).
+--  * Names may contain only letters (Hebrew, Latin, Persian), spaces and
+--    ' ׳ - . so that a name cannot carry a spreadsheet formula or markup.
 -- =====================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -101,6 +106,9 @@ language plpgsql security definer set search_path = public as $$
 declare t uuid;
 begin
   delete from public.app_sessions where expires_at < now();
+  -- keep only the 9 newest sessions of this user, so with the new one there are at most 10
+  delete from public.app_sessions where user_id = p_user and token not in
+    (select token from public.app_sessions where user_id = p_user order by created_at desc limit 9);
   insert into public.app_sessions (user_id) values (p_user) returning token into t;
   return t;
 end $$;
@@ -121,6 +129,10 @@ begin
   select * into s from public.app_settings where id = 1;
   if coalesce(btrim(p_class_code), '') <> s.class_code then raise exception 'BAD_CLASS_CODE'; end if;
   if length(n) < 3 or length(n) > 60 or position(' ' in n) = 0 then raise exception 'BAD_NAME'; end if;
+  -- letters (Hebrew, Latin, Persian/Arabic), spaces and ' ׳ - . only; must start with a letter
+  if n !~ '^[a-zA-Z\u00C0-\u024F\u05D0-\u05EA\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC][a-zA-Z\u00C0-\u024F\u05D0-\u05EA\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC\u05B0-\u05C7\u05F3\u2019'' .-]*$' then
+    raise exception 'BAD_NAME';
+  end if;
   if p_pin !~ '^[0-9]{4}$' then raise exception 'BAD_PIN'; end if;
   perform pg_advisory_xact_lock(724411);                 -- one registration at a time
   if (select count(*) from public.app_users) >= s.max_users then raise exception 'FULL'; end if;
@@ -194,10 +206,12 @@ declare u public.app_users; n int;
 begin
   u := public._session_user(p_token);
   if json_array_length(p_items) > 500 then raise exception 'TOO_MANY'; end if;
+  -- the site has fewer than 1000 items; 3000 rows per user leaves room for renamed ones
+  if (select count(*) from public.app_progress where user_id = u.id) > 3000 then raise exception 'TOO_MANY'; end if;
   insert into public.app_progress as ap (user_id, item_id, status, correct, wrong, updated_at)
-  select u.id, x.id, x.status, greatest(coalesce(x.correct, 0), 0), greatest(coalesce(x.wrong, 0), 0), now()
+  select u.id, x.id, x.status, least(greatest(coalesce(x.correct, 0), 0), 1000), least(greatest(coalesce(x.wrong, 0), 0), 1000), now()
     from json_to_recordset(p_items) as x(id text, status smallint, correct int, wrong int)
-   where x.id is not null and x.status in (1, 2)
+   where x.id ~ '^[wv]:' and length(x.id) <= 200 and x.status in (1, 2)
   on conflict (user_id, item_id) do update
      set status = excluded.status,
          correct = ap.correct + excluded.correct,

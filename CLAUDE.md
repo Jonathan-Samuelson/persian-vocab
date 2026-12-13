@@ -17,7 +17,15 @@ Live at https://jonathan-samuelson.github.io/persian-vocab/ . The owner talks in
 | Keep-alive | `.github/workflows/keepalive.yml` | Pings Supabase every 3 days so the free project never pauses. |
 | Owner guide (Hebrew) | `SETUP.md` | Setup, admin, lockout, emergency unlock. |
 
-Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js` (Supabase RPC + a localStorage demo backend), `js/match.js` (lenient answer checking), `js/config.js` (URL + publishable key; empty values = demo mode).
+Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js` (Supabase RPC + a localStorage demo backend), `js/match.js` (lenient answer checking), `js/config.js` (URL + publishable key; empty values = demo mode). `grammar.html` and `booklet.html` keep their scripts in `js/grammar_page.js` and `js/booklet_page.js`.
+
+## Security
+
+- Every page has a Content-Security-Policy `<meta>`: scripts only from the site itself, **no inline scripts or `onclick=` attributes** (put code in a `.js` file), and `connect-src` lists the Supabase address. If the Supabase project changes, update `connect-src` in `index.html` too, or the app cannot reach the server.
+- User data (names, server messages) goes into HTML only through `esc()` in `app.js`. `grammar_q.js` and `vocab.js` are trusted, hand-written or generated content.
+- The app refuses to run inside a frame (clickjacking guard at the top of `boot()` in `app.js`).
+- Server-side limits live in `supabase/schema.sql`: lockout after 10 wrong PINs, at most 10 sessions and 3000 progress rows per user, progress ids must start with `w:` or `v:`, names are letters only. A change there takes effect only after the owner runs the file in the Supabase SQL Editor.
+- The class code `farsi2026` in `SETUP.md`/`schema.sql` is public; the live code must be a different one, set in the admin screen.
 
 ## Updating the vocabulary
 
