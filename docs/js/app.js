@@ -181,7 +181,7 @@
     const links = Object.entries(VIEWS)
       .filter(([k]) => session ? (k !== 'admin' || session.is_admin) : GUEST_VIEWS.includes(k))
       .map(([k, v]) => `<a href="#${k}" ${k === view ? 'aria-current="page"' : ''}>${v}</a>`).join('')
-      + '<a href="grammar.html">דקדוק</a>';
+      + '<a href="grammar.html">דקדוק</a><a href="booklet.html">חוברת להדפסה</a>';
     const who = session
       ? `<span>שלום, ${esc(session.name)}</span><button class="linkbtn" id="logout">יציאה</button>`
       : `<span class="muted">צופה כאורח</span><a class="btn small" href="#login">כניסה</a><a class="btn small primary" href="#register">הרשמה</a>`;

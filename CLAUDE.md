@@ -9,6 +9,7 @@ Live at https://jonathan-samuelson.github.io/persian-vocab/ . The owner talks in
 |---|---|---|
 | Site (static) | `docs/` | Served by GitHub Pages from branch `main`, folder `/docs`. A push to `main` goes live in about a minute. |
 | Grammar page | `docs/grammar.html` | Second page of the site: all 20 course units (explanations, examples, pitfalls, hidden-answer practice), verb-stem table, practice exam, checklist. One self-contained file (HTML + CSS + JS), edited by hand, no build step. Linked from the app's top nav (`shell()` in `app.js`) and the login screen; its own top bar links back to `./#practice` and `./#vocab`. Never paste song lyrics into it. |
+| Booklet page | `docs/booklet.html` | Third page: the printable booklet (every word grouped by source, Persian, pointed Hebrew + Latin transliteration, meaning, verb stems). Rendered in the browser from `js/vocab.js`, so it updates itself; the reader prints it from the browser (A4, page numbers in `@page` margin boxes, contents entries are links). Options: which source groups, which transliteration. Linked from the app nav, `grammar.html` and its own top bar. |
 | Vocabulary data | `docs/js/vocab.js` | **Generated** – never edit by hand. |
 | Vocabulary source | `tools/build_vocab.py` | All words, sources and categories live here as Python data. |
 | Database | Supabase project `zxtrjykeonpnbpklcpns` (Free plan, no card) | Users, PIN hashes, progress. Schema: `supabase/schema.sql`. |
@@ -28,7 +29,7 @@ Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js
 
 ## Printable booklet
 
-`python -I tools/build_print.py <chrome.exe> <out.pdf> [work_dir]` builds an A4 PDF of every word grouped by source (2 columns, contents with page numbers, rows never split across pages). Use Chrome: headless Edge produces nothing on this machine. Never commit the PDF (the repo is public); `*.pdf` is git-ignored.
+The site's `docs/booklet.html` is the web version (no page numbers in its contents). For a PDF whose contents list page numbers: `python -I tools/build_print.py <chrome.exe> <out.pdf> [work_dir]` builds an A4 PDF of every word grouped by source (2 columns, contents with page numbers, rows never split across pages). Use Chrome: headless Edge produces nothing on this machine. Never commit the PDF (the repo is public); `*.pdf` is git-ignored.
 
 ## Course material
 

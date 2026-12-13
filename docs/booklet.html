@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>חוברת אוצר מילים להדפסה – פרסית 38126</title>
+<meta name="description" content="חוברת להדפסה של כל אוצר המילים בקורס פרסית למתחילים 38126, לפי מקור, עם תעתיק עברי מנוקד, תעתיק לטיני, תרגום וגזעי פעלים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Printable booklet. Rendered in the browser from js/vocab.js, so it never goes out of date.
+   Screen: site bar, options, then the booklet on a paper-like sheet. Print: A4, two columns. */
+:root{
+  --bg:#f6f8f7; --surface:#fff; --fg:#14232a; --muted:#5b6b70; --line:#dbe3e2;
+  --accent:#0f6e74; --accent-soft:#e1f0ef; --deep:#1d5e63; --gold:#9a6a12;
+  --font-fa:"Vazirmatn","Noto Naskh Arabic",Tahoma,sans-serif;
+  --font-he:"Assistant","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-he);font-size:16px;line-height:1.5}
+.fa,[lang=fa]{font-family:var(--font-fa)}
+.muted{color:var(--muted)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 64px}
+
+/* site bar (same look as the vocabulary page) */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--fg)}
+.brand .fa{color:var(--accent);font-weight:700;font-size:1.5rem}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav a{padding:6px 14px;border-radius:999px;text-decoration:none;color:var(--fg);border:1px solid transparent;font-weight:600}
+.nav a[aria-current="page"]{background:var(--accent);color:#fff}
+.nav a:not([aria-current="page"]):hover{border-color:var(--line)}
+
+/* options */
+.panel{margin:18px 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.panel h1{font-size:1.5rem;margin:0 0 4px;line-height:1.25}
+.panel p{margin:0 0 12px}
+.opts{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-start}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:700;margin-bottom:4px;padding:0}
+.opts label{display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
+.btn{border:0;border-radius:999px;padding:10px 22px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;min-height:44px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tip{font-size:.88rem;color:var(--muted);margin:10px 0 0}
+
+/* the booklet */
+.sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:28px 30px;box-shadow:0 2px 10px rgba(0,0,0,.06);font-size:15px;line-height:1.3}
+.cover h2{font-size:1.6rem;margin:0 0 4px}
+.cover .sub{color:#444;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;color:#333;border:1px solid #bbb;border-radius:6px;padding:8px 12px;margin-bottom:12px}
+.toc{column-count:2;column-gap:32px;font-size:.92rem;margin-bottom:18px}
+.tg{font-weight:700;margin:8px 0 2px;break-after:avoid}
+.te{display:flex;gap:6px;align-items:baseline;break-inside:avoid;color:inherit;text-decoration:none;padding:1px 0}
+.te:hover span:first-child{text-decoration:underline}
+.te .dots{flex:1;border-bottom:1px dotted #999}
+.te .n{color:#666;font-size:.85em;min-width:2.2em;text-align:left;font-variant-numeric:tabular-nums}
+.cols{column-count:2;column-gap:28px;column-rule:1px solid #ddd}
+h3.grp{font-size:1.15rem;margin:0 0 6px;padding:4px 8px;background:var(--deep);color:#fff;border-radius:4px;break-after:avoid;break-inside:avoid}
+section{margin-bottom:12px}
+h4{font-size:1.02rem;margin:0 0 3px;padding:2px 0 3px;border-bottom:2px solid var(--deep);color:var(--deep);display:flex;justify-content:space-between;align-items:baseline;gap:8px;scroll-margin-top:12px}
+h4 small{font-weight:400;color:#666;font-size:.8em}
+.keep,.r{break-inside:avoid}
+.r{display:grid;grid-template-columns:27% 27% 1fr;column-gap:7px;align-items:baseline;padding:2px 0;border-bottom:1px solid #e4e4e4}
+.r .fa{font-weight:700;font-size:1.12em;line-height:1.3;overflow-wrap:anywhere}
+.r .tx{display:flex;flex-direction:column;min-width:0}
+.r .hb{color:var(--deep);overflow-wrap:anywhere}
+.r .tr{font-style:italic;color:#666;font-size:.74em;line-height:1.1;text-align:right;overflow-wrap:anywhere}
+.r .he{font-size:.95em}
+.r .st{display:block;font-size:.8em;color:#555}
+.r .st b{color:#222}
+.hide-hb .hb,.hide-tr .tr{display:none}
+.own{color:var(--gold);font-weight:700;margin-inline-start:3px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+@media (max-width:860px){ .cols{column-count:1} }
+@media (max-width:560px){
+  .sheet{padding:18px 14px;border-radius:0;margin-inline:-16px;border-inline:0}
+  .toc{column-count:1}
+  .r{grid-template-columns:42% 1fr;grid-template-areas:"fa he" "tx he"}
+  .r .fa{grid-area:fa}.r .tx{grid-area:tx}.r .he{grid-area:he}
+}
+
+/* print: A4, page numbers in the margin (turn off the browser's own headers and footers) */
+@page{size:A4;margin:11mm 10mm 13mm 10mm;
+  @bottom-center{content:"עמוד " counter(page) " מתוך " counter(pages);font:8.5pt Assistant,Arial,sans-serif;color:#666}
+  @top-center{content:"אוצר מילים פרסית 38126 · לפי מקור";font:8pt Assistant,Arial,sans-serif;color:#888}}
+@page :first{@top-center{content:none}}
+@media print{
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  .no-print{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .sheet{border:0;border-radius:0;box-shadow:none;padding:0;margin:0;font-size:9.6pt;line-height:1.25}
+  .cover h2{font-size:19pt}
+  .cover .sub{font-size:10pt;margin-bottom:3mm}
+  .legend{font-size:8.8pt;padding:2mm 3mm;margin-bottom:3mm}
+  .toc{column-count:2;font-size:9pt;margin-bottom:4mm}
+  .cols{column-count:2;column-gap:7mm}
+  h3.grp{font-size:12pt}
+  h4{font-size:10.6pt}
+  .r{grid-template-columns:27% 27% 1fr;grid-template-areas:none;padding:.2mm 0}
+  .r .fa,.r .tx,.r .he{grid-area:auto}
+  .r .fa{font-size:10.6pt}
+  .r .hb{font-size:9.2pt;line-height:1.2}
+  .r .tr{font-size:6.8pt;line-height:1.05}
+  .r .he{font-size:9pt;line-height:1.2}
+  .r .st{font-size:7.5pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top no-print">
+    <a class="brand" href="./"><span class="fa">فارسی</span><strong>38126</strong></a>
+    <nav class="nav" aria-label="עמודי האתר">
+      <a href="./#practice">תרגול</a><a href="./#vocab">אוצר מילים</a><a href="grammar.html">דקדוק</a><a href="booklet.html" aria-current="page">חוברת להדפסה</a>
+    </nav>
+  </div>
+
+  <div class="panel no-print">
+    <h1>חוברת אוצר מילים להדפסה</h1>
+    <p class="muted">כל המילים מכל קובץ במודל, מסודרות לפי מקור: פרסית, תעתיק עברי מנוקד, תעתיק לטיני, תרגום, ובפעלים גם גזע עבר וגזע הווה. החוברת נבנית מאותם נתונים של עמוד אוצר המילים, כך שהיא תמיד מעודכנת.</p>
+    <div class="opts">
+      <fieldset id="o-groups"><legend>מה להכניס</legend></fieldset>
+      <fieldset id="o-tr"><legend>תעתיק</legend>
+        <label><input type="radio" name="tr" value="both"> עברי ולטיני</label>
+        <label><input type="radio" name="tr" value="heb"> רק עברי</label>
+        <label><input type="radio" name="tr" value="latin"> רק לטיני</label>
+      </fieldset>
+    </div>
+    <div class="actions">
+      <button class="btn" id="print" type="button">הדפסה / שמירה כ־PDF</button>
+      <span class="muted" id="count" aria-live="polite"></span>
+    </div>
+    <p class="tip">בחלון ההדפסה: גודל נייר A4, ולבטל את "כותרות עליונות ותחתונות" כדי שמספרי העמודים של החוברת יופיעו. לשמירה כקובץ בוחרים ביעד "שמירה כ־PDF". בקובץ ה־PDF אפשר ללחוץ על שורה בתוכן העניינים כדי לקפוץ לפרק.</p>
+  </div>
+
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="js/vocab.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.VOCAB, S = D.sources;
+  const GROUPS = [
+    ['L', 'רשימות מילים', k => k[0] === 'L'],
+    ['P', 'מצגות וחומרי שיעור', k => k[0] === 'P' || k === 'S' || k === 'F'],
+    ['H', 'מטלות, בחנים ומבחנים לדוגמה', k => k[0] === 'H' || k[0] === 'Q'],
+  ];
+  const ITEMS = D.words.map(x => Object.assign({ kind: 'word' }, x)).concat(D.verbs.map(x => Object.assign({ kind: 'verb' }, x)));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Isolate Persian inside Hebrew text so parentheses and '=' keep their order.
+  const FA_RUN = /[؀-ۿ‌]+(?:[\s‌/]+[؀-ۿ‌]+)*/g;
+  const heHtml = s => esc(s).replace(FA_RUN, m => `<bdi lang="fa">${m}</bdi>`);
+  const KEY = 'fa-booklet';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const opt = Object.assign({ groups: ['L', 'P', 'H'], tr: 'both' }, load());
+
+  const gBox = document.getElementById('o-groups');
+  gBox.insertAdjacentHTML('beforeend', GROUPS.map(([id, name]) =>
+    `<label><input type="checkbox" value="${id}" ${opt.groups.includes(id) ? 'checked' : ''}> ${esc(name)}</label>`).join(''));
+  document.querySelectorAll('#o-tr input').forEach(i => { i.checked = i.value === opt.tr; });
+
+  function row(x) {
+    const own = x.own ? '<span class="own" title="המורה לא תרגמה; התרגום שלנו">†</span>' : '';
+    const st = x.kind === 'verb' ? `<span class="st">עבר <b lang="fa">${esc(x.stem)}</b> · הווה <b lang="fa">${esc(x.pres)}</b></span>` : '';
+    return `<div class="r"><span class="fa" lang="fa">${esc(x.fa)}</span>` +
+      `<span class="tx"><span class="hb">${esc(x.heb)}</span><span class="tr" dir="ltr" lang="fa-Latn">${esc(x.tr)}</span></span>` +
+      `<span class="he">${heHtml(x.he)}${own}${st}</span></div>`;
+  }
+
+  function draw() {
+    const sheet = document.getElementById('sheet');
+    sheet.className = 'sheet' + (opt.tr === 'latin' ? ' hide-hb' : '') + (opt.tr === 'heb' ? ' hide-tr' : '');
+    const toc = [], body = [];
+    let nItems = new Set(), nRows = 0, nSrc = 0;
+    for (const [id, name, test] of GROUPS) {
+      if (!opt.groups.includes(id)) continue;
+      const keys = Object.keys(S).filter(test);
+      toc.push(`<div class="tg">${esc(name)}</div>`);
+      body.push(`<h3 class="grp">${esc(name)}</h3>`);
+      for (const k of keys) {
+        const rows = ITEMS.filter(x => x.kind === 'word' && x.src.includes(k)).concat(ITEMS.filter(x => x.kind === 'verb' && x.src.includes(k)));
+        if (!rows.length) continue;
+        rows.forEach(x => nItems.add(x.id)); nRows += rows.length; nSrc++;
+        toc.push(`<a class="te" href="#s-${esc(k)}"><span>${esc(S[k])}</span><span class="dots"></span><span class="n">${rows.length}</span></a>`);
+        // Keep the heading together with its first rows, so it is never left alone at the bottom of a column.
+        const head = `<h4 id="s-${esc(k)}">${esc(S[k])}<small>${rows.length}</small></h4>`;
+        body.push(`<section><div class="keep">${head}${rows.slice(0, 3).map(row).join('')}</div>${rows.slice(3).map(row).join('')}</section>`);
+      }
+    }
+    const trWord = { both: 'תעתיק עברי מנוקד (ומתחתיו לטיני)', heb: 'תעתיק עברי מנוקד', latin: 'תעתיק לטיני' }[opt.tr];
+    sheet.innerHTML = nRows ? `
+      <div class="cover">
+        <h2>אוצר מילים פרסית 38126 – לפי מקור</h2>
+        <p class="sub">פרסית למתחילים, חלק א׳ · ${nItems.size} פריטים, ${nRows} שורות מ־${nSrc} מקורות. מילה שמופיעה בכמה מקורות מופיעה תחת כל אחד מהם.</p>
+        <div class="legend"><span>בכל שורה: <b>פרסית</b> · ${trWord} · תרגום</span><span>בפעלים: גזע עבר · גזע הווה</span>
+          <span><span class="own">†</span> = המורה לא תרגמה; התרגום שלנו</span><span>המספר ליד כל כותרת = מספר הפריטים</span></div>
+        <nav class="toc" aria-label="תוכן העניינים">${toc.join('')}</nav>
+      </div>
+      <div class="cols">${body.join('')}</div>` : '<p class="empty">בחרו לפחות קבוצה אחת להכניס לחוברת.</p>';
+    document.getElementById('count').textContent = nRows ? `${nItems.size} פריטים, ${nRows} שורות` : '';
+    document.getElementById('print').disabled = !nRows;
+    try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch (e) { /* private mode */ }
+  }
+
+  gBox.addEventListener('change', () => { opt.groups = [...gBox.querySelectorAll('input:checked')].map(i => i.value); draw(); });
+  document.getElementById('o-tr').addEventListener('change', e => { opt.tr = e.target.value; draw(); });
+  document.getElementById('print').addEventListener('click', () => window.print());
+  draw();
+})();
+</script>
+</body>
+</html>
