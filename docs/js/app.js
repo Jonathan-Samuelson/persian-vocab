@@ -202,7 +202,7 @@
   }
 
   function route() {
-    const h = location.hash.slice(1);
+    const [h, sub] = location.hash.slice(1).split('/');   // #practice/grammar = the grammar part of practice
     if (h === 'login' || h === 'register') {
       if (session) return go('#practice');
       quiz = null;
@@ -212,8 +212,9 @@
     if (session) { if (!VIEWS[view] || (view === 'admin' && !session.is_admin)) view = 'practice'; }
     else if (!GUEST_VIEWS.includes(view)) view = 'vocab';
     if (quiz && view !== 'practice') quiz = null;
+    if (gq && !(view === 'practice' && sub === 'grammar')) gq = null;
     const el = shell(view);
-    ({ practice: renderPractice, vocab: renderVocab, progress: renderProgress, admin: renderAdmin })[view](el);
+    ({ practice: e => renderPractice(e, sub), vocab: renderVocab, progress: renderProgress, admin: renderAdmin })[view](el);
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
@@ -315,7 +316,8 @@
       .filter(x => s.which === 'all' || (s.which === 'unknown' ? statusOf(x.id) !== 2 : statusOf(x.id) === 1));
   }
 
-  function renderPractice(el) {
+  function renderPractice(el, sub) {
+    if (sub === 'grammar') return renderGrammar(el);
     if (quiz) return renderQuiz(el);
     const s = getSetup();
     const groupHtml = SRC_GROUPS.map(([title, f], gi) => {
@@ -326,7 +328,8 @@
     // The "which items" buttons show how many items each choice gives for the chosen sources (filled in by sync).
     const seg = (name, opts) => `<div class="seg" role="group" data-name="${name}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${s[name] === v}">${t}${name === 'which' ? '<small class="segn"></small>' : ''}</button>`).join('')}</div>`;
     el.innerHTML = `
-      <div class="stack" style="margin-top:18px">
+      ${practiceTabs('words')}
+      <div class="stack" style="margin-top:14px">
         <div class="panel">
           <h2>על מה לתרגל?</h2>
           <div class="row"><button class="btn small" id="p-all">כל המקורות</button><button class="btn small" id="p-none">נקה הכול</button></div>
@@ -488,7 +491,7 @@
   }
 
   document.addEventListener('keydown', ev => {
-    if (!quiz || quiz.finished || !$('.quiz')) return;
+    if (!quiz || quiz.finished || !$('.quiz:not(.gquiz)')) return;
     if (ev.target.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const q = quiz;
     if (q.s.mode === 'cards') {
@@ -522,6 +525,180 @@
     if (missed.length) $('#s-again').onclick = () => startQuiz(s, shuffle(missed));
     $('#s-new').onclick = () => { quiz = null; startQuiz(s, null); if (!quiz.total) { quiz = null; route(); toast('אין עוד פריטים מתאימים להגדרות האלה'); } };
     $('#s-setup').onclick = () => { quiz = null; route(); };
+  }
+
+  // ---------- grammar practice ----------
+  // Questions by topic from js/grammar_q.js. The learner solves each one alone (in a notebook or aloud),
+  // then reveals the prepared answer and marks it. Marks are kept in this browser only, per user.
+  const G = window.GRAMMAR || { topics: [], questions: [] };
+  const G_TOPIC = new Map(G.topics.map(t => [t.id, t]));
+  const G_GROUPS = [
+    ['יחידות 1–7', id => /^u0[1-7]$/.test(id)],
+    ['יחידות 8–14', id => /^u(0[89]|1[0-4])$/.test(id)],
+    ['יחידות 15–20', id => /^u(1[5-9]|20)$/.test(id)],
+    ['חזרה ומבחן תרגול', id => !/^u\d\d$/.test(id)],
+  ];
+  let gq = null;   // the running round
+  const faRuns = s => esc(s).replace(/[\u0600-\u06FF\u200C]+/g, m => `<span class="fa">${m}</span>`);
+  const gUser = () => session ? session.name : '~guest';
+  const gMarks = () => ls.get('fa-gmarks-' + gUser(), {});   // question id -> 2 knew it, 1 did not
+  function gSetup() {
+    const s = Object.assign({ topics: [], which: 'unknown', order: 'mix', size: '10' }, ls.get('fa-gsetup-' + gUser(), {}));
+    s.topics = s.topics.filter(t => G_TOPIC.has(t));
+    return s;
+  }
+  const gPool = (s, which, marks) => G.questions.filter(q => s.topics.includes(q.t))
+    .filter(q => which === 'all' || (which === 'unknown' ? marks[q.id] !== 2 : marks[q.id] === 1));
+  const practiceTabs = cur => `<nav class="ptabs" aria-label="סוג תרגול">
+      <a href="#practice" ${cur === 'words' ? 'aria-current="page"' : ''}>אוצר מילים</a>
+      <a href="#practice/grammar" ${cur === 'grammar' ? 'aria-current="page"' : ''}>דקדוק לפי נושא</a></nav>`;
+
+  function renderGrammar(el) {
+    if (gq) return gq.finished ? renderGSummary(el) : renderGCard(el);
+    const s = gSetup(), marks = gMarks();
+    const groups = G_GROUPS.map(([title, f], gi) => {
+      const ts = G.topics.filter(t => f(t.id));
+      return `<div class="grouphead"><h3>${title}</h3><button class="btn small" data-gall="${gi}">סמן הכול</button><button class="btn small" data-gnone="${gi}">נקה</button></div>
+        <div class="srcgrid">${ts.map(t => {
+          const qs = G.questions.filter(q => q.t === t.id), k = qs.filter(q => marks[q.id] === 2).length;
+          return `<label><input type="checkbox" value="${esc(t.id)}" ${s.topics.includes(t.id) ? 'checked' : ''}><span class="name">${faRuns(t.unit + ' · ' + t.title)}</span><span class="cnt">${k}/${qs.length} ✓</span></label>`;
+        }).join('')}</div>`;
+    }).join('');
+    const seg = (name, opts) => `<div class="seg" role="group" data-name="${name}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${s[name] === v}">${t}${name === 'which' ? '<small class="segn"></small>' : ''}</button>`).join('')}</div>`;
+    el.innerHTML = `${practiceTabs('grammar')}
+      <div class="stack" style="margin-top:14px">
+        <div class="panel">
+          <h2>על איזה נושא?</h2>
+          <p class="muted" style="margin:0 0 10px">שאלות לפי נושא, והתשובות מוסתרות. פותרים כל שאלה לבד, במחברת או בעל פה, ורק אז פותחים את התשובה ומסמנים אם ידעתם.</p>
+          <div class="row"><button class="btn small" id="g-all">כל הנושאים</button><button class="btn small" id="g-none">נקה הכול</button></div>
+          ${groups}
+        </div>
+        <div class="panel">
+          <h2>איך לתרגל?</h2>
+          <div class="opts">
+            <div class="field"><label>אילו שאלות</label>${seg('which', [['unknown', 'מה שעוד לא ✓'], ['learning', 'רק מה שלא ידעתי'], ['all', 'הכול']])}</div>
+            <div class="field"><label>סדר</label>${seg('order', [['mix', 'מעורבב'], ['seq', 'לפי הסדר']])}</div>
+            <div class="field"><label>כמה בסבב</label>${seg('size', [['10', '10'], ['20', '20'], ['all', 'הכול']])}</div>
+          </div>
+          <p class="muted" style="margin:12px 0 0;font-size:.85rem">הסימונים "ידעתי" ו"לא ידעתי" נשמרים רק בדפדפן הזה.</p>
+        </div>
+        <div class="startbar"><button class="btn primary" id="g-start">התחל תרגול</button><span class="muted" id="g-count"></span></div>
+      </div>`;
+    let fallback = false;   // the chosen filter leaves nothing, but the topics do have questions: offer all of them
+    function sync() {
+      s.topics = $$('.srcgrid input:checked', el).map(i => i.value);
+      const cnt = { all: gPool(s, 'all', marks).length, unknown: gPool(s, 'unknown', marks).length, learning: gPool(s, 'learning', marks).length };
+      $$('.seg[data-name="which"] button', el).forEach(b => { $('.segn', b).textContent = s.topics.length ? ` (${cnt[b.dataset.v]})` : ''; });
+      const n = cnt[s.which];
+      fallback = !n && cnt.all > 0;
+      const take = k => s.size === 'all' ? k : Math.min(k, +s.size);
+      const why = s.which === 'learning' ? 'בנושאים שבחרת אין שאלות שסימנת "לא ידעתי"' : 'כבר סימנת ✓ את כל השאלות בנושאים שבחרת';
+      $('#g-count').textContent = !s.topics.length ? 'בחר לפחות נושא אחד.'
+        : n ? `${take(n)} שאלות בסבב (מתוך ${n} מתאימות)`
+        : `${why}, אז אפשר לתרגל את כולן: ${take(cnt.all)} שאלות בסבב.`;
+      $('#g-start').textContent = fallback ? 'התחל עם כל השאלות' : 'התחל תרגול';
+      $('#g-start').disabled = !n && !fallback;
+      ls.set('fa-gsetup-' + gUser(), s);
+    }
+    $$('.seg[data-name]', el).forEach(g => $$('button', g).forEach(b => b.onclick = () => {
+      s[g.dataset.name] = b.dataset.v; $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); sync();
+    }));
+    $$('.srcgrid input', el).forEach(i => i.onchange = sync);
+    $$('[data-gall]', el).forEach(b => b.onclick = () => { $$('.srcgrid', el)[+b.dataset.gall].querySelectorAll('input').forEach(i => i.checked = true); sync(); });
+    $$('[data-gnone]', el).forEach(b => b.onclick = () => { $$('.srcgrid', el)[+b.dataset.gnone].querySelectorAll('input').forEach(i => i.checked = false); sync(); });
+    $('#g-all').onclick = () => { $$('.srcgrid input', el).forEach(i => i.checked = true); sync(); };
+    $('#g-none').onclick = () => { $$('.srcgrid input', el).forEach(i => i.checked = false); sync(); };
+    $('#g-start').onclick = () => {
+      if (fallback) { s.which = 'all'; $$('.seg[data-name="which"] button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'all')); ls.set('fa-gsetup-' + gUser(), s); }
+      startGrammar(s, null);
+    };
+    sync();
+  }
+
+  function startGrammar(s, only) {
+    let qs = only;
+    if (!qs) {
+      const marks = gMarks();
+      qs = gPool(s, s.which, marks);
+      if (!qs.length) qs = gPool(s, 'all', marks);
+      if (s.order === 'mix') qs = shuffle(qs);   // 'seq' keeps the bank's order: topic by topic
+      if (s.size !== 'all') qs = qs.slice(0, +s.size);
+    }
+    gq = { s, queue: qs, i: 0, shown: false, right: 0, wrong: 0, missed: [], finished: !qs.length };
+    renderGrammar($('#view'));
+    gScroll();
+  }
+
+  function renderGCard(el) {
+    const g = gq, q = g.queue[g.i], t = G_TOPIC.get(q.t);
+    const pct = Math.round(100 * g.i / g.queue.length);
+    const ans = `<div class="gans" id="g-ans" tabindex="-1"><div class="glabel">התשובה</div>
+      ${q.a.map(([html, fa]) => fa ? `<p class="fa" lang="fa" dir="rtl">${html}</p>` : `<p>${html}</p>`).join('')}
+      ${q.w ? `<p class="why">${q.w}</p>` : ''}</div>`;
+    el.innerHTML = `<div class="quiz gquiz">
+      <div class="qtop"><span>${g.i + 1} / ${g.queue.length}</span><div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div><span>✓ ${g.right} · ✗ ${g.wrong}</span><button class="linkbtn" id="g-stop">סיום</button></div>
+      <div class="gcard">
+        <div class="gtopic">${faRuns(t.unit + ' · ' + t.title)}</div>
+        <div class="gq">${q.q}</div>
+        ${q.h ? `<div class="ghint">רמז: ${q.h}</div>` : ''}
+        ${g.shown ? ans : ''}
+      </div>
+      ${g.shown
+        ? `<div class="marks"><button class="mark no" id="m-no">✗ לא ידעתי <small class="muted">(1)</small></button><button class="mark yes" id="m-yes">✓ ידעתי <small class="muted">(2)</small></button></div>
+           <a class="glink" href="${esc(t.link)}" target="_blank" rel="noopener">לקרוא שוב על הנושא בעמוד הדקדוק ↗</a>`
+        : `<div class="gsolve"><button class="btn primary big" id="g-show">פתרתי · הצג תשובה</button><span class="hint">קודם פותרים לבד, במחברת או בעל פה. אפשר גם ללחוץ על רווח.</span></div>`}
+    </div>`;
+    $('#g-stop').onclick = () => { g.finished = true; renderGrammar(el); };
+    if (g.shown) {
+      $('#m-no').onclick = () => gMark(false); $('#m-yes').onclick = () => gMark(true);
+      $('#g-ans').focus({ preventScroll: true });
+      $('.marks', el).scrollIntoView({ block: 'nearest' });   // the answer and the two buttons, without hunting for them
+    }
+    else $('#g-show').onclick = () => { g.shown = true; renderGCard(el); };
+  }
+
+  function gMark(ok) {
+    const g = gq, q = g.queue[g.i], m = gMarks();
+    m[q.id] = ok ? 2 : 1; ls.set('fa-gmarks-' + gUser(), m);
+    if (ok) g.right++; else { g.wrong++; g.missed.push(q); }
+    g.i++; g.shown = false;
+    if (g.i >= g.queue.length) g.finished = true;
+    renderGrammar($('#view'));
+    gScroll();
+  }
+  // Bring the round's top bar into view when it is off screen (long answers on a phone).
+  function gScroll() {
+    const t = $('.gquiz'); if (!t) return;
+    const r = t.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight * 0.5) t.scrollIntoView({ block: 'start' });
+  }
+
+  document.addEventListener('keydown', ev => {
+    if (!gq || gq.finished || !$('.gcard')) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || (ev.target.closest && ev.target.closest('input,textarea,select'))) return;
+    if (!gq.shown && (ev.key === ' ' || ev.key === 'Enter')) {
+      if (ev.target.closest && ev.target.closest('a,button:not(#g-show)')) return;   // let other buttons and links work
+      ev.preventDefault(); gq.shown = true; renderGCard($('#view'));
+    } else if (gq.shown && ev.key === '1') gMark(false);
+    else if (gq.shown && ev.key === '2') gMark(true);
+  });
+
+  function renderGSummary(el) {
+    const g = gq, n = g.right + g.wrong;
+    el.innerHTML = `<div class="quiz gquiz summary"><div class="panel stack">
+      <h2>סיכום הסבב</h2>
+      <div class="stats"><div class="stat known"><b>${g.right}</b><span>ידעתי</span></div><div class="stat learning"><b>${g.wrong}</b><span>לא ידעתי</span></div>${n ? `<div class="stat"><b>${Math.round(100 * g.right / n)}%</b><span>הצלחה</span></div>` : ''}</div>
+      ${g.missed.length ? `<h3>שאלות לחזור עליהן</h3><ol class="gmiss">${g.missed.map(q => `<li><span class="muted">${faRuns(G_TOPIC.get(q.t).unit)}:</span> ${q.q}</li>`).join('')}</ol>`
+        : n ? '<p style="margin:0">ידעת הכול. כל הכבוד!</p>' : ''}
+      <div class="row">
+        ${g.missed.length ? '<button class="btn primary" id="gs-again">שוב רק את מה שלא ידעתי</button>' : ''}
+        <button class="btn ${g.missed.length ? '' : 'primary'}" id="gs-new">סבב חדש</button>
+        <button class="btn" id="gs-setup">חזרה לבחירת נושאים</button>
+      </div></div></div>`;
+    const s = g.s;
+    if (g.missed.length) $('#gs-again').onclick = () => startGrammar(s, g.missed.slice());
+    $('#gs-new').onclick = () => { gq = null; startGrammar(s, null); };
+    $('#gs-setup').onclick = () => { gq = null; renderGrammar(el); };
   }
 
   // ---------- progress view ----------
