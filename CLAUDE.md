@@ -8,6 +8,7 @@ Live at https://jonathan-samuelson.github.io/persian-vocab/ . The owner talks in
 | Part | Where | Notes |
 |---|---|---|
 | Site (static) | `docs/` | Served by GitHub Pages from branch `main`, folder `/docs`. A push to `main` goes live in about a minute. |
+| Grammar page | `docs/grammar.html` | Second page of the site: all 20 course units (explanations, examples, pitfalls, hidden-answer practice), verb-stem table, practice exam, checklist. One self-contained file (HTML + CSS + JS), edited by hand, no build step. Linked from the app's top nav (`shell()` in `app.js`) and the login screen; its own top bar links back to `./#practice` and `./#vocab`. Never paste song lyrics into it. |
 | Vocabulary data | `docs/js/vocab.js` | **Generated** – never edit by hand. |
 | Vocabulary source | `tools/build_vocab.py` | All words, sources and categories live here as Python data. |
 | Database | Supabase project `zxtrjykeonpnbpklcpns` (Free plan, no card) | Users, PIN hashes, progress. Schema: `supabase/schema.sql`. |

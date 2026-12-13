@@ -145,7 +145,8 @@
           </form>
         </div>
         <p style="text-align:center"><a href="#vocab" id="as-guest">להמשיך לאתר בלי להתחבר ←</a><br>
-          <small class="muted">אפשר לעיין ולתרגל גם בלי משתמש, אבל ההתקדמות לא תישמר.</small></p>
+          <small class="muted">אפשר לעיין ולתרגל גם בלי משתמש, אבל ההתקדמות לא תישמר.</small><br>
+          <a href="grammar.html">ללמוד דקדוק: כל 20 היחידות של הקורס ←</a></p>
       </div>`;
     $('#t-login').onclick = () => { ls.set('fa-login-tab', 'login'); go('#login'); };
     $('#t-reg').onclick = () => { ls.set('fa-login-tab', 'register'); go('#register'); };
@@ -179,7 +180,8 @@
   function shell(view) {
     const links = Object.entries(VIEWS)
       .filter(([k]) => session ? (k !== 'admin' || session.is_admin) : GUEST_VIEWS.includes(k))
-      .map(([k, v]) => `<a href="#${k}" ${k === view ? 'aria-current="page"' : ''}>${v}</a>`).join('');
+      .map(([k, v]) => `<a href="#${k}" ${k === view ? 'aria-current="page"' : ''}>${v}</a>`).join('')
+      + '<a href="grammar.html">דקדוק</a>';
     const who = session
       ? `<span>שלום, ${esc(session.name)}</span><button class="linkbtn" id="logout">יציאה</button>`
       : `<span class="muted">צופה כאורח</span><a class="btn small" href="#login">כניסה</a><a class="btn small primary" href="#register">הרשמה</a>`;
