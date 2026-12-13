@@ -323,7 +323,8 @@
       return `<div class="grouphead"><h3>${title}</h3><button class="btn small" data-gall="${gi}">סמן הכול</button><button class="btn small" data-gnone="${gi}">נקה</button></div>
         <div class="srcgrid">${keys.map(k => { const c = countsFor(itemsOfSource(k)); return `<label><input type="checkbox" value="${k}" ${s.sources.includes(k) ? 'checked' : ''}><span class="name">${esc(S[k])}</span><span class="cnt">${c.known}/${c.total} ✓</span></label>`; }).join('')}</div>`;
     }).join('');
-    const seg = (name, opts) => `<div class="seg" role="group" data-name="${name}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${s[name] === v}">${t}</button>`).join('')}</div>`;
+    // The "which items" buttons show how many items each choice gives for the chosen sources (filled in by sync).
+    const seg = (name, opts) => `<div class="seg" role="group" data-name="${name}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${s[name] === v}">${t}${name === 'which' ? '<small class="segn"></small>' : ''}</button>`).join('')}</div>`;
     el.innerHTML = `
       <div class="stack" style="margin-top:18px">
         <div class="panel">
@@ -346,11 +347,21 @@
         <div class="startbar"><button class="btn primary" id="p-start">התחל תרגול</button><span class="muted" id="p-count"></span></div>
       </div>`;
     const NOTES = { cards: 'רואים מילה, הופכים את הכרטיס ומסמנים בעצמכם ✓ או ✗. השיטה המומלצת.', mc: 'בוחרים את התשובה הנכונה מתוך 4.', type: 'מקלידים את התשובה. טעות קטנה באות אחת או החלפת סדר של שתי אותיות עדיין נחשבת נכונה.' };
+    let fallback = false;   // the chosen filter leaves nothing, but the sources do have items: offer all of them
     function sync() {
       s.sources = $$('.srcgrid input:checked', el).map(i => i.value);
-      const n = pool(s).length, take = s.size === 'all' ? n : Math.min(n, +s.size);
-      $('#p-count').textContent = s.sources.length ? (n ? `${take} פריטים בסבב (מתוך ${n} מתאימים)` : 'אין פריטים מתאימים. נסה לבחור "הכול" או מקורות נוספים.') : 'בחר לפחות מקור אחד.';
-      $('#p-start').disabled = !n;
+      const cnt = { all: pool({ ...s, which: 'all' }).length, unknown: pool({ ...s, which: 'unknown' }).length, learning: pool({ ...s, which: 'learning' }).length };
+      $$('.seg[data-name="which"] button', el).forEach(b => { $('.segn', b).textContent = s.sources.length ? ` (${cnt[b.dataset.v]})` : ''; });
+      const n = cnt[s.which];
+      fallback = !n && cnt.all > 0;
+      const take = k => s.size === 'all' ? k : Math.min(k, +s.size);
+      const why = s.which === 'learning' ? 'במקורות שבחרת אין עדיין פריטים שטעית בהם' : 'כבר סימנת ✓ את כל הפריטים במקורות שבחרת';
+      $('#p-count').textContent = !s.sources.length ? 'בחר לפחות מקור אחד.'
+        : n ? `${take(n)} פריטים בסבב (מתוך ${n} מתאימים)`
+        : fallback ? `${why}, אז אפשר לתרגל את כולם: ${take(cnt.all)} פריטים בסבב (מתוך ${cnt.all}).`
+        : s.kind === 'verbs' ? 'במקורות שבחרת אין פעלים. בחר "מילים ופעלים".' : 'במקורות שבחרת אין מילים, רק פעלים. בחר "מילים ופעלים".';
+      $('#p-start').textContent = fallback ? 'התחל עם כל הפריטים' : 'התחל תרגול';
+      $('#p-start').disabled = !n && !fallback;
       $('#mode-note').textContent = NOTES[s.mode];
       saveSetup(s);
     }
@@ -362,7 +373,10 @@
     $$('[data-gnone]', el).forEach(b => b.onclick = () => { $$('.srcgrid', el)[+b.dataset.gnone].querySelectorAll('input').forEach(i => i.checked = false); sync(); });
     $('#p-all').onclick = () => { $$('.srcgrid input', el).forEach(i => i.checked = true); sync(); };
     $('#p-none').onclick = () => { $$('.srcgrid input', el).forEach(i => i.checked = false); sync(); };
-    $('#p-start').onclick = () => { startQuiz(s, null); };
+    $('#p-start').onclick = () => {
+      if (fallback) { s.which = 'all'; $$('.seg[data-name="which"] button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'all')); saveSetup(s); }
+      startQuiz(s, null);
+    };
     sync();
   }
 
