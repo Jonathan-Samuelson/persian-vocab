@@ -180,6 +180,69 @@ footer p{margin:0 0 6px;max-width:80ch}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.row .fa,.row .he2{grid-column:1}.ladder{height:200px}table{font-size:13px}th,td{padding:6px 4px}td.fa,.nw{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.bar{transition:none}}
+
+/* ---- one unit at a time ---- */
+[id]{scroll-margin-top:70px}
+body.inview header.top{display:none}
+.ubar{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+.ubar-in{max-width:1240px;margin-inline:auto;display:flex;align-items:center;gap:10px;padding:8px max(5vw,16px);min-height:52px}
+.ubar a,.ubar button{font:inherit;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:20px;min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:4px 14px;cursor:pointer}
+.ubar .home{font-weight:700}
+.ubar .where{flex:1;min-width:0;font-weight:700;color:var(--tq);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ubar .where small{color:var(--mute);font-weight:500}
+.ubar .arr{width:40px;justify-content:center;padding:0;font-size:20px}
+.ubar .arr[aria-disabled=true]{opacity:.35;pointer-events:none}
+.ubar a:focus-visible,.ubar button:focus-visible,.unav a:focus-visible,.unav button:focus-visible,.tldr-more:focus-visible,.map a:focus-visible{outline:3px solid var(--sf);outline-offset:2px}
+.tldr{background:var(--bg);border:2px solid var(--tq);border-radius:16px;padding:16px 20px 14px;margin:0 0 20px;max-width:880px}
+.tldr-h{margin:0 0 6px;font-weight:800;color:var(--tq);font-size:15px;letter-spacing:.02em}
+.tldr ul{margin:0;padding-inline-start:1.2em;display:grid;gap:7px}
+.tldr li{line-height:1.7}
+.tldr li::marker{color:var(--tq)}
+.tldr .fa{font-size:1.08em}
+.tldr-more{margin-top:12px;font:700 16px Assistant,sans-serif;color:var(--tq);background:none;border:0;border-top:1px dashed var(--line);width:100%;text-align:start;padding:12px 0 2px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tldr-more .chev{display:inline-block;transition:transform .3s ease}
+.tldr-more[aria-expanded=true] .chev{transform:rotate(180deg)}
+body.brief .full{display:none}
+.full{animation:unfold .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes unfold{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.widget{max-width:760px;margin:0 0 20px}
+.widget .panel{border:1px solid var(--line)}
+.unav{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 34px;display:grid;gap:14px}
+.unav .done{justify-self:center;font:700 17px Assistant,sans-serif;min-height:48px;padding:8px 22px;border-radius:24px;border:2px solid var(--tq);background:var(--bg);color:var(--tq);cursor:pointer}
+.unav .done[aria-pressed=true]{background:var(--tq);color:#fff}
+.unav .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.unav .pn a{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;min-height:64px}
+.unav .pn a:hover{border-color:var(--tq)}
+.unav .pn small{color:var(--mute);font-size:13px}
+.unav .pn .next{text-align:end}
+.unav .pn .none{visibility:hidden}
+@media(max-width:560px){.unav .pn{grid-template-columns:1fr}.unav .pn .none{display:none}.unav .pn .next{order:-1}}
+.hgroup{margin-top:22px}
+.hgroup h3{font-size:18px;margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
+.hgroup h3 small{font-weight:600;color:var(--mute);font-size:14px}
+.map a{position:relative}
+.map .rd{position:absolute;inset-inline-end:10px;top:10px;width:24px;height:24px;border-radius:50%;display:none;place-items:center;font-style:normal;font-weight:800;font-size:14px;background:var(--tq);color:#fff}
+.map a.read .rd{display:grid}
+.map a.read .rd::before{content:"✓"}
+.map a.read b{padding-inline-end:28px}
+.map a.last{border-color:var(--tq);box-shadow:0 0 0 2px var(--tqs)}
+.hprog{margin:-6px 0 0;font-weight:600;color:var(--tq)}
+.hprog:empty{display:none}
+.hprog a{color:var(--tq);font-weight:700;text-underline-offset:3px}
+.hmore{display:flex;flex-wrap:wrap;gap:8px 18px;margin:24px 0 6px}
+.hmore a,.linkish{color:var(--tq);font:600 16px Assistant,sans-serif;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hnote{font-size:14px;color:var(--mute);margin:6px 0 0;max-width:80ch}
+#home .intro{margin-bottom:6px}
+@media(max-width:600px){#home .map small{display:none}#home .map a{align-items:center;min-height:48px}#home .map .n{grid-row:auto;font-size:19px}.top .lead{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){.full{animation:none}.tldr-more .chev{transition:none}}
+@media print{
+  .ubar,.unav,.tldr-more,.sitebar,.hmore{display:none!important}
+  body.brief .full{display:block!important}
+  .full{animation:none}
+  body.printall main>section[hidden]{display:block!important}
+  body.printall #home{display:none!important}
+  body.printall header.top{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -191,49 +254,29 @@ footer p{margin:0 0 6px;max-width:80ch}
 <header class="top band">
 <div class="wrap">
 <h1>דקדוק פרסית: כל חומר הקורס</h1>
-<p class="lead">כל החומר הלימודי שבמודל של קורס 38126, מסודר לפי 20 היחידות. לכל נושא יש הסבר, דוגמאות, מלכודות ותרגול עם תשובות מוסתרות, ובסוף הדף יש מבחן לדוגמה ורשימת בדיקה. את המילים מתרגלים בעמוד <a href="./#vocab">אוצר מילים</a>, ושאלות דקדוק לפי נושא, עם תשובות מוסתרות, ב<a href="./#practice/grammar">תרגול הדקדוק</a>. החומר נבדק מול המודל ב־13.12.26.</p>
-<div class="hero">
-<div class="panel" aria-labelledby="lad-h">
-<h2 id="lad-h">סולם התארים</h2>
-<p class="sub">בחר תואר וראה איך הוא עולה דרגה: ـتر ליתרון, ـترین להפלגה.</p>
-<div class="chips" id="chips" role="group" aria-label="בחירת תואר"></div>
-<div class="ladder" id="ladder" aria-live="polite">
-<div class="step"><div class="bar"><b class="big fa" id="l0"></b></div><span class="he" id="h0"></span><span class="tr" dir="ltr" id="t0"></span></div>
-<div class="step"><div class="bar"><b class="big fa" id="l1"></b></div><span class="he" id="h1"></span><span class="tr" dir="ltr" id="t1"></span></div>
-<div class="step"><div class="bar"><b class="big fa" id="l2"></b></div><span class="he" id="h2"></span><span class="tr" dir="ltr" id="t2"></span></div>
-</div>
-<p class="note" id="lnote"></p>
-</div>
-<div class="panel" aria-labelledby="tl-h">
-<h2 id="tl-h">איזה עבר? נקודה, רקע או הרגל</h2>
-<p class="sub">הדוגמאות מהמצגת שלכם. <span class="k">כתום</span> = עבר פשוט, <span class="t">טורקיז</span> = עבר ממושך.</p>
-<div class="tl">
-<div class="row"><div class="lab">עבר פשוט<small>פעולה נקודתית שהסתיימה</small></div>
-<div class="track"><span class="dot" style="inset-inline-start:58%"></span></div>
-<p class="fa">دیروز یک کتاب <span class="k">خریدم</span>.</p><p class="he2">אתמול קניתי ספר.</p></div>
-<div class="row"><div class="lab">עבר ממושך<small>פעולת רקע, ופעולה שקוטעת אותה</small></div>
-<div class="track"><span class="span" style="inset-inline-start:12%;width:76%"></span><span class="dot" style="inset-inline-start:55%"></span></div>
-<p class="fa">وقتی که درس <span class="t">می&zwnj;خواندم</span>، پدرم <span class="k">آمد</span>.</p><p class="he2">בזמן שלמדתי, אבי הגיע.</p></div>
-<div class="row"><div class="lab">עבר ממושך<small>הרגל, פעולה שחוזרת</small></div>
-<div class="track"><span class="dot s" style="inset-inline-start:8%"></span><span class="dot s" style="inset-inline-start:24%"></span><span class="dot s" style="inset-inline-start:40%"></span><span class="dot s" style="inset-inline-start:56%"></span><span class="dot s" style="inset-inline-start:72%"></span><span class="dot s" style="inset-inline-start:88%"></span></div>
-<p class="fa">در گذشته هر شب کتاب <span class="t">می&zwnj;خواندم</span>.</p><p class="he2">בעבר הייתי קורא ספר כל ערב.</p></div>
-<p class="arrow">הזמן זורם מימין לשמאל ←</p>
-</div>
-</div>
-</div>
+<p class="lead">כל חומר הקורס, לפי 20 היחידות. בוחרים יחידה, קוראים תקציר קצר, ופותחים את ההסבר המלא רק כשצריך.</p>
 </div>
 </header>
 
-<nav class="nav" aria-label="ניווט בדף">
-<a href="#map">מפת הקורס</a><a href="#u01"><b>1</b>הכתב</a><a href="#u02"><b>2</b>כינויים</a><a href="#u03"><b>3</b>אוגד מלא</a><a href="#u04"><b>4</b>אוגד מקוצר</a><a href="#u05"><b>5</b>שם סוג</a><a href="#u06"><b>6</b>נשוא שמני</a><a href="#u07"><b>7</b>עבר פשוט</a><a href="#u08"><b>8</b>פעלים מורכבים</a><a href="#u09"><b>9</b>מילות יחס</a><a href="#u10"><b>10</b>כינוי שייכות</a><a href="#u11"><b>11</b>מילות שאלה</a><a href="#u12"><b>12</b>מספרים</a><a href="#u13"><b>13</b>مالِ</a><a href="#u14"><b>14</b>סדר ומושא</a><a href="#past"><b>15</b>עבר ממושך</a><a href="#comp"><b>16</b>יתרון והפלגה</a><a href="#present"><b>17</b>הווה</a><a href="#days"><b>18</b>ימי השבוע</a><a href="#imp"><b>19</b>ציווי</a><a href="#u20"><b>20</b>סוביונקטיב</a><a href="#stems" class="new">גזעים</a><a href="#tenses" class="new">כל הזמנים</a><a href="#ezafe" class="new">אזאפה</a><a href="#texts" class="new">טקסטים</a><a href="#exam" class="new">מבחן לדוגמה</a><a href="#practice" class="new">תרגול</a><a href="#checklist" class="new">בדיקה</a>
-</nav>
 
 <main>
-<section class="band unit" id="map"><div class="wrap">
+<section class="band unit" id="home"><div class="wrap">
 <p class="kicker">מפת הקורס</p>
-<h2>20 היחידות שבמודל</h2>
-<p class="intro">כל כרטיס מוביל לפרק של היחידה בדף הזה. מתחת לשם היחידה מופיעים החומרים שלה במודל. ההקלטות ושירי הילדים (יחידות 1, 2 ו־12) הם קובצי שמע ווידאו, ולכן כדאי לשמוע אותם ישירות ב<a href="https://moodle.huji.ac.il/2026-27/course/view.php?id=3737" target="_blank" rel="noopener">מודל</a>.</p>
-<div class="map"><a href="#u01"><span class="n">1</span><b>הכתב הפרסי, ריבוי שם העצם</b><small>רשימת מילים 1 · הקלטה · מטלה 1</small></a><a href="#u02"><span class="n">2</span><b>כינויי הרמז והגוף, אזאפה</b><small>רשימת מילים 2 · הקלטה · מטלה 2</small></a><a href="#u03"><span class="n">3</span><b>משפטים פשוטים: האוגד המלא</b><small>מטלה 3</small></a><a href="#u04"><span class="n">4</span><b>האוגד המקוצר</b><small>מצגת אוגד מקוצר · רשימת מילים 3</small></a><a href="#u05"><span class="n">5</span><b>שם סוג</b><small>מטלה 4</small></a><a href="#u06"><span class="n">6</span><b>סיתום, נשוא שמני עם לוואי</b><small>מצגת · השיר <span class="fa">سلطان قلبها</span> · מטלה 5</small></a><a href="#u07"><span class="n">7</span><b>העבר הפשוט</b><small>מצגת עבר פשוט · מטלה 6</small></a><a href="#u08"><span class="n">8</span><b>פעלים מורכבים</b><small>מצגת פעלים מורכבים</small></a><a href="#u09"><span class="n">9</span><b>מילות יחס</b><small>מצגת מילות יחס · מטלה 7 · בוחן 2 לדוגמה</small></a><a href="#u10"><span class="n">10</span><b>כינוי שייכות מקוצר (חבור)</b><small>מצגת כינוי שייכות חבור</small></a><a href="#u11"><span class="n">11</span><b>מילות שאלה</b><small>מילות השאלה בפרסית · מטלה 8</small></a><a href="#u12"><span class="n">12</span><b>המספר המונה</b><small>מצגת · המספרים 1–99 · טבלת סיכום · הקלטה · מטלה 9</small></a><a href="#u13"><span class="n">13</span><b>הביטוי <span class="fa">مالِ</span></b><small>הביטוי <span class="fa">مالِ</span></small></a><a href="#u14"><span class="n">14</span><b>סדר הרכיבים במשפט, מושא ישיר</b><small>מצגת · רשימת מילים 4 · מטלה 10</small></a><a href="#past"><span class="n">15</span><b>עבר ממושך</b><small>מצגת עבר ממושך · מטלה 11</small></a><a href="#comp"><span class="n">16</span><b>ערך היתרון וההפלגה</b><small>מצגת · ביטויי זמן – עבר · קטעים לתרגום · מטלה 12</small></a><a href="#present"><span class="n">17</span><b>הווה</b><small>מצגת הווה · רשימת פעלים כוללת · ביטויי זמן – הווה · פעולות יומיומיות · מטלות 13–14</small></a><a href="#days"><span class="n">18</span><b>ימות השבוע</b><small>ימות השבוע</small></a><a href="#imp"><span class="n">19</span><b>ציווי</b><small>מצגת ציווי · פעלים נוספים · תרגול ציווי · <span class="fa">یک کشور سه پایتخت</span> · מטלה 15</small></a><a href="#u20"><span class="n">20</span><b>סוביונקטיב</b><small>מילים שגוררות סוביונקטיב · <span class="fa">در بارۀ تاریخ ایران</span></small></a><a href="#exam"><span class="n">✎</span><b>מבחנים לדוגמה</b><small>מבחן אמצע תשפ"ד · הטקסט <span class="fa">همکاری</span></small></a><a href="./#vocab"><span class="n">אב</span><b>אוצר המילים</b><small>כל מילות הקורס, עם כרטיסיות, מבחן אמריקאי ומעקב התקדמות</small></a></div>
+<h2>על מה לומדים היום?</h2>
+<p class="intro">כל כרטיס פותח יחידה אחת. כשמסיימים יחידה מסמנים אותה, והכרטיס שלה מקבל ✓.</p>
+<p class="hprog" id="hprog"></p>
+<div class="hgroup"><h3>יחידות 1–7 <small class="gprog" data-g="a"></small></h3>
+<div class="map"><a href="#u01" data-v="u01"><span class="n">1</span><b>הכתב הפרסי, ריבוי שם העצם</b><small>רשימת מילים 1 · הקלטה · מטלה 1</small><i class="rd" aria-hidden="true"></i></a><a href="#u02" data-v="u02"><span class="n">2</span><b>כינויי הרמז והגוף, אזאפה</b><small>רשימת מילים 2 · הקלטה · מטלה 2</small><i class="rd" aria-hidden="true"></i></a><a href="#u03" data-v="u03"><span class="n">3</span><b>משפטים פשוטים: האוגד המלא</b><small>מטלה 3</small><i class="rd" aria-hidden="true"></i></a><a href="#u04" data-v="u04"><span class="n">4</span><b>האוגד המקוצר</b><small>מצגת אוגד מקוצר · רשימת מילים 3</small><i class="rd" aria-hidden="true"></i></a><a href="#u05" data-v="u05"><span class="n">5</span><b>שם סוג</b><small>מטלה 4</small><i class="rd" aria-hidden="true"></i></a><a href="#u06" data-v="u06"><span class="n">6</span><b>סיתום, נשוא שמני עם לוואי</b><small>מצגת · השיר <span class="fa">سلطان قلبها</span> · מטלה 5</small><i class="rd" aria-hidden="true"></i></a><a href="#u07" data-v="u07"><span class="n">7</span><b>העבר הפשוט</b><small>מצגת עבר פשוט · מטלה 6</small><i class="rd" aria-hidden="true"></i></a></div></div>
+<div class="hgroup"><h3>יחידות 8–14 <small class="gprog" data-g="b"></small></h3>
+<div class="map"><a href="#u08" data-v="u08"><span class="n">8</span><b>פעלים מורכבים</b><small>מצגת פעלים מורכבים</small><i class="rd" aria-hidden="true"></i></a><a href="#u09" data-v="u09"><span class="n">9</span><b>מילות יחס</b><small>מצגת מילות יחס · מטלה 7 · בוחן 2 לדוגמה</small><i class="rd" aria-hidden="true"></i></a><a href="#u10" data-v="u10"><span class="n">10</span><b>כינוי שייכות מקוצר (חבור)</b><small>מצגת כינוי שייכות חבור</small><i class="rd" aria-hidden="true"></i></a><a href="#u11" data-v="u11"><span class="n">11</span><b>מילות שאלה</b><small>מילות השאלה בפרסית · מטלה 8</small><i class="rd" aria-hidden="true"></i></a><a href="#u12" data-v="u12"><span class="n">12</span><b>המספר המונה</b><small>מצגת · המספרים 1–99 · טבלת סיכום · הקלטה · מטלה 9</small><i class="rd" aria-hidden="true"></i></a><a href="#u13" data-v="u13"><span class="n">13</span><b>הביטוי <span class="fa">مالِ</span></b><small>הביטוי <span class="fa">مالِ</span></small><i class="rd" aria-hidden="true"></i></a><a href="#u14" data-v="u14"><span class="n">14</span><b>סדר הרכיבים במשפט, מושא ישיר</b><small>מצגת · רשימת מילים 4 · מטלה 10</small><i class="rd" aria-hidden="true"></i></a></div></div>
+<div class="hgroup"><h3>יחידות 15–20 <small class="gprog" data-g="c"></small></h3>
+<div class="map"><a href="#past" data-v="past"><span class="n">15</span><b>עבר ממושך</b><small>מצגת עבר ממושך · מטלה 11</small><i class="rd" aria-hidden="true"></i></a><a href="#comp" data-v="comp"><span class="n">16</span><b>ערך היתרון וההפלגה</b><small>מצגת · ביטויי זמן – עבר · קטעים לתרגום · מטלה 12</small><i class="rd" aria-hidden="true"></i></a><a href="#present" data-v="present"><span class="n">17</span><b>הווה</b><small>מצגת הווה · רשימת פעלים כוללת · ביטויי זמן – הווה · פעולות יומיומיות · מטלות 13–14</small><i class="rd" aria-hidden="true"></i></a><a href="#time" data-v="time"><span class="n">18</span><b>ימי השבוע וביטויי זמן</b><small>ימות השבוע · ביטויי זמן – עבר, הווה ועתיד · מספרים ושנים</small><i class="rd" aria-hidden="true"></i></a><a href="#imp" data-v="imp"><span class="n">19</span><b>ציווי</b><small>מצגת ציווי · פעלים נוספים · תרגול ציווי · <span class="fa">یک کشور سه پایتخت</span> · מטלה 15</small><i class="rd" aria-hidden="true"></i></a><a href="#u20" data-v="u20"><span class="n">20</span><b>סוביונקטיב</b><small>מילים שגוררות סוביונקטיב · <span class="fa">در بارۀ تاریخ ایران</span></small><i class="rd" aria-hidden="true"></i></a></div></div>
+<div class="hgroup"><h3>דפי עזר <small class="gprog" data-g="r"></small></h3>
+<div class="map"><a href="#stems" data-v="stems"><span class="n">⌕</span><b>טבלת גזעי פעלים</b><small>כל הפעלים של הקורס, עם חיפוש</small><i class="rd" aria-hidden="true"></i></a><a href="#tenses" data-v="tenses"><span class="n">≡</span><b>כל הזמנים במבט אחד</b><small>מתכון לכל צורה, ופועל רגיל ומורכב בכל הזמנים</small><i class="rd" aria-hidden="true"></i></a><a href="#ezafe" data-v="ezafe"><span class="n">ـِ</span><b>סימון אזאפה</b><small>איפה יש, איפה אין, ומה קל לשכוח</small><i class="rd" aria-hidden="true"></i></a><a href="#texts" data-v="texts"><span class="n">¶</span><b>הטקסטים של מטלה 15</b><small><span class="fa">یک کشور سه پایتخت</span> · <span class="fa">همکاری</span></small><i class="rd" aria-hidden="true"></i></a></div></div>
+<div class="hgroup"><h3>לקראת המבחן <small class="gprog" data-g="x"></small></h3>
+<div class="map"><a href="#exam" data-v="exam"><span class="n">✎</span><b>המבחן: מבנה ומבחן תרגול</b><small>מבנה המבחן, מה לבדוק, ומבחן תרגול מלא</small><i class="rd" aria-hidden="true"></i></a><a href="#practice" data-v="practice"><span class="n">✓</span><b>תרגול נוסף: יחידות 15–19</b><small>משפטים לתרגום עם תשובות מוסתרות</small><i class="rd" aria-hidden="true"></i></a><a href="#checklist" data-v="checklist"><span class="n">☑</span><b>רשימת בדיקה לפני המבחן</b><small>מה כבר שולטים בו, ומה עוד לא</small><i class="rd" aria-hidden="true"></i></a></div></div>
+<p class="hmore"><a href="./#practice/grammar">לתרגל שאלות לפי נושא ←</a><a href="./#vocab">לאוצר המילים ←</a><button type="button" class="linkish" id="printAll">להדפיס את כל החומר</button></p>
+<p class="hnote">ההקלטות ושירי הילדים (יחידות 1, 2 ו־12) הם קובצי שמע ווידאו, ולכן כדאי לשמוע אותם ישירות ב<a href="https://moodle.huji.ac.il/2026-27/course/view.php?id=3737" target="_blank" rel="noopener">מודל</a>.</p>
 </div></section>
 
 <section class="band unit on" id="u01" style="background:var(--tqs)"><div class="wrap">
@@ -241,6 +284,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>הכתב הפרסי וריבוי שם העצם <span class="fa">الفبای فارسی · جمع</span></h2>
 <p class="intro">הכתב הפרסי הוא הכתב הערבי עם ארבע אותיות נוספות, ונכתב מימין לשמאל כמו עברית. זה הבסיס לכל השאר: איך אותיות מתחברות, אילו תנועות נכתבות ואילו לא, מתי שמים חצי רווח, ואיך הופכים שם עצם לרבים.</p>
 <p class="src">במודל: רשימת מילים 1 · הקלטת רשימת מילים 1 · מטלה 1</p>
+<div class="tldr" id="tldr-u01"><p class="tldr-h">בקצרה</p><ul>
+<li>יש 32 אותיות: הכתב הערבי ועוד ארבע אותיות שיש רק בפרסית, <span class="fa">پ چ ژ گ</span>. כותבים מימין לשמאל.</li>
+<li>כמעט כל אות משנה צורה לפי מקומה במילה. שבע אותיות לא מתחברות לאות שאחריהן: <span class="fa">ا د ذ ر ز ژ و</span>.</li>
+<li>התנועות הארוכות (ā, i, u) נכתבות, והקצרות (a, e, o) בדרך כלל לא. <span class="fa">ه</span> בסוף מילה היא לפעמים שקטה ומסמנת e: <span class="fa">بچه</span> (bache).</li>
+<li>חצי רווח מחבר חלקים של מילה אחת בלי לחבר את האותיות: <span class="fa">می&zwnj;روم · کتاب&zwnj;ها</span>.</li>
+<li>רבים: <span class="fa">ـها</span> מתאים לכל שם עצם. <span class="fa">ـان</span> בא בעיקר על בני אדם ובעלי חיים, בסגנון רשמי יותר.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -445,6 +495,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>כינויי גוף, כינויי רמז ואזאפה <span class="fa">ضمیر · این و آن · اضافه</span></h2>
 <p class="intro">"אני, אתה, הוא", "הזה, ההוא", וה"דבק" שמחבר שם עצם למה שמתאר אותו: האזאפה (במודל: אצ'אפה). בלי אזאפה אי אפשר לומר "הבית הגדול" או "הספר שלי", ולכן היא מופיעה כמעט בכל משפט.</p>
 <p class="src">במודל: רשימת מילים 2 · הקלטת רשימת מילים 2 · מטלה 2</p>
+<div class="tldr" id="tldr-u02"><p class="tldr-h">בקצרה</p><ul>
+<li>כינויי הגוף: <span class="fa">من، تو، او، ما، شما، آنها</span>.</li>
+<li><span class="fa">این</span> (הזה) ו־<span class="fa">آن</span> (ההוא) באים <b>לפני</b> שם העצם, בלי אזאפה, ונשארים ביחיד גם לפני רבים: <span class="fa">این کتاب&zwnj;ها</span>.</li>
+<li>האזאפה (ـِ, e) מחברת שם עצם למה שמתאר אותו: <span class="fa">میزِ سیاه</span> (השולחן השחור), <span class="fa">کتابِ من</span> (הספר שלי).</li>
+<li>בשרשרת, כל מילה מקבלת אזאפה חוץ מהאחרונה: <span class="fa">کتابِ بزرگِ من</span>.</li>
+<li>אחרי <span class="fa">ا</span> או <span class="fa">و</span> האזאפה נכתבת <span class="fa">ی</span> (<span class="fa">پای کوچک</span>), ואחרי <span class="fa">ه</span> שקטה <span class="fa">ـهٔ</span> (<span class="fa">خانهٔ بزرگ</span>).</li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -574,6 +631,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>משפטים פשוטים: האוגד המלא <span class="fa">هستم، هستی، است</span></h2>
 <p class="intro">בעברית אומרים "הבית גדול" בלי פועל. בפרסית חייבים אוגד, מילה שפירושה "הוא / להיות", בסוף המשפט, והוא מתאים לגוף של הנושא. לאוגד שתי צורות; כאן הצורה המלאה, שהיא מילה נפרדת.</p>
 <p class="src">במודל: מטלה 3</p>
+<div class="tldr" id="tldr-u03"><p class="tldr-h">בקצרה</p><ul>
+<li>בפרסית חייבים אוגד בסוף משפט שמני: נושא + נשוא + אוגד.</li>
+<li>האוגד המלא: <span class="fa">هستم، هستی، است، هستیم، هستید، هستند</span>. השלילה: <span class="fa">نیستم، نیستی، نیست…</span></li>
+<li>הנשוא לא משתנה לפי הגוף: <span class="fa">ما خوشحال هستیم</span> (אנחנו שמחים).</li>
+<li>אזאפה = צירוף, אוגד = משפט: <span class="fa">کتابِ خوب</span> (הספר הטוב) מול <span class="fa">کتاب خوب است</span> (הספר טוב).</li>
+<li>שאלת כן/לא: אותו סדר מילים עם הטעמה עולה. בכתב אפשר לפתוח ב־<span class="fa">آیا</span>.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -669,6 +733,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>האוגד המקוצר <span class="fa">ـَم، ـی، است…</span></h2>
 <p class="intro">אותו אוגד בצורה קצרה: סיומת שנדבקת לסוף הנשוא, במקום מילה נפרדת. המשמעות זהה לגמרי. הקושי הוא בכתיב: אחרי מילה שנגמרת בתנועה צריך אות מעבר.</p>
 <p class="src">במודל: מצגת – אוגד מקוצר · רשימת מילים 3</p>
+<div class="tldr" id="tldr-u04"><p class="tldr-h">בקצרה</p><ul>
+<li>אותו אוגד, כסיומת על הנשוא: <span class="fa">ـَم، ـی، است، ـیم، ـید، ـَند</span>. המשמעות זהה: <span class="fa">خوشحالم</span> = <span class="fa">خوشحال هستم</span>.</li>
+<li>אחרי <span class="fa">ه</span> שקטה או <span class="fa">ی</span> מוסיפים <span class="fa">ا</span> אחרי חצי רווח: <span class="fa">شرمنده&zwnj;ام · ایرانی&zwnj;اند</span>.</li>
+<li>אחרי <span class="fa">ا</span> או <span class="fa">و</span> מוסיפים <span class="fa">ی</span>: <span class="fa">زیبایید</span> (אתן יפות).</li>
+<li>אין שלילה מקוצרת. השלילה תמיד <span class="fa">نیستم، نیستی، نیست…</span></li>
+<li>כשיש כמה נשואים עם <span class="fa">و</span>, האוגד נדבק רק לאחרון: <span class="fa">ما جوان و خوشحالیم</span>.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -785,6 +856,12 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>שם סוג <span class="fa">اسم جنس</span></h2>
 <p class="intro">בפרסית אין ה"א הידיעה. שם עצם "חשוף", בלי שום תוספת, מציין אחד משני דברים: משהו מסוים וידוע ("הספר"), או סוג באופן כללי ("ספר" כמושג). המצב השני נקרא <b>שם סוג</b>. הוא חשוב במיוחד במשפטים כמו "הן אחיות", שבהם הפרסית משתמשת ביחיד.</p>
 <p class="src">במודל: מטלה 4 · ההגדרות חוזרות בתחילת מצגת יחידה 6 (סיתום, נשוא שמני עם לוואי)</p>
+<div class="tldr" id="tldr-u05"><p class="tldr-h">בקצרה</p><ul>
+<li>בפרסית אין ה"א הידיעה. שם עצם בלי שום תוספת הוא מיודע (<span class="fa">کتاب</span> = הספר) או שם סוג (ספר באופן כללי).</li>
+<li>שם סוג בנשוא נשאר ביחיד: <span class="fa">آنها دانشجو هستند</span> (הם סטודנטים).</li>
+<li>שלוש דרגות: מיודע (<span class="fa">کتاب</span>), מסותם (<span class="fa">کتابی</span>, ספר כלשהו), שם סוג (ספר כמושג).</li>
+<li>כשיש לשם תואר, הוא כבר לא שם סוג ומקבל סימן סיתום (יחידה 6): <span class="fa">او دانشجوی خوبی است</span>.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -879,6 +956,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>סיתום ונשוא שמני עם לוואי <span class="fa">یای وحدت</span></h2>
 <p class="intro">בפרסית אין מילה ל"ה" הידיעה: שם עצם בלי שום סימן הוא מיודע מטבעו. כדי לומר "ספר" (כלשהו) צריך לסמן את השם כמסותם. וזה משפיע גם על נשוא שמני: ברגע שיש לשם תואר, הוא בדרך כלל מקבל סימן סיתום.</p>
 <p class="src">במודל: מצגת "סיתום, נשוא שמני עם לוואי" · מטלה 5 (תרגום השקופית האחרונה) · מטלה 6, חלק 1 · השיר <span class="fa">سلطانِ قلب&zwnj;ها</span></p>
+<div class="tldr" id="tldr-u06"><p class="tldr-h">בקצרה</p><ul>
+<li>"ספר כלשהו": <span class="fa">یک</span> לפני השם (<span class="fa">یک کتاب</span>), או <span class="fa">ـی</span> בסופו (<span class="fa">کتابی</span>).</li>
+<li>אחרי <span class="fa">ا</span> או <span class="fa">و</span> מוסיפים <span class="fa">ی</span> לפני הסיומת (<span class="fa">دانشجویی</span>), ואחרי <span class="fa">ه</span> שקטה <span class="fa">ـای</span> (<span class="fa">بچه&zwnj;ای</span>).</li>
+<li>ברבים עם <span class="fa">ها</span> זה תמיד <span class="fa">ـهایی</span>: <span class="fa">کتاب&zwnj;هایی</span> (ספרים כלשהם).</li>
+<li>בשרשרת אזאפה סימן הסיתום בא בסוף הצירוף: <span class="fa">کتابِ خوبی</span>.</li>
+<li>נשוא שמני עם לוואי מקבל סימן סיתום: <span class="fa">او معلمِ خوبی است</span>. בלי לוואי אין סימן: <span class="fa">او معلم است</span>.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card"><h3>שלוש דרגות יידוע</h3>
@@ -997,6 +1081,12 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>העבר הפשוט <span class="fa">زمانِ گذشته</span></h2>
 <p class="intro">העבר הפשוט מתאר פעולה שקרתה והסתיימה ("קניתי", "הלכנו"). בונים אותו משני חלקים: גזע העבר + סיומת גוף. גזע העבר נגזר תמיד באותה דרך, ולכן אין כאן צורות לשינון.</p>
 <p class="src">במודל: מצגת "עבר פשוט" · מטלה 6 (חלקים 2–3) · מטלה 7 (חלק 2)</p>
+<div class="tldr" id="tldr-u07"><p class="tldr-h">בקצרה</p><ul>
+<li>גזע העבר = שם הפועל בלי <span class="fa">ـن</span>: <span class="fa">خریدن ← خرید · رفتن ← رفت</span>.</li>
+<li>מוסיפים סיומת גוף: <span class="fa">خریدم، خریدی، خرید، خریدیم، خریدید، خریدند</span>. בגוף שלישי יחיד אין סיומת.</li>
+<li>שלילה: <span class="fa">نـ</span> צמוד לתחילת הפועל: <span class="fa">نخریدم</span>. לפני <span class="fa">آ</span>: <span class="fa">نیامدم</span>.</li>
+<li>האוגד בעבר: <span class="fa">بودم، بودی، بود، بودیم، بودید، بودند</span>.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card"><h3>שלב 1: גזע העבר</h3>
@@ -1095,6 +1185,12 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>פעלים מורכבים <span class="fa">فعلِ مرکب</span></h2>
 <p class="intro">הרבה מאוד פעלים בפרסית בנויים משתי מילים או יותר: רכיב שמני + רכיב פועלי, שיחד הם פועל אחד עם משמעות חדשה. הכלל החשוב לבחינה: מטים ושוללים רק את הרכיב הפועלי.</p>
 <p class="src">במודל: מצגת "פעלים מורכבים" (שיעור 13; העבר הממושך מאותו שיעור נמצא בפרק <a href="#past">עבר ממושך</a>) · מטלה 7, חלק 2</p>
+<div class="tldr" id="tldr-u08"><p class="tldr-h">בקצרה</p><ul>
+<li>פועל מורכב = רכיב שמני + פועל "קל" (<span class="fa">کردن، شدن، زدن، دادن…</span>): <span class="fa">کار کردن</span> (לעבוד).</li>
+<li>מטים רק את הרכיב הפועלי: <span class="fa">کار کردم</span>.</li>
+<li>גם השלילה באה על הרכיב הפועלי: <span class="fa">کار نکردم</span>, ולא <span class="fa">نکار کردم</span>.</li>
+<li>לצירוף יש משמעות חדשה, ולכן לומדים אותו כמו מילה אחת.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card"><h3>פשוט מול מורכב</h3>
@@ -1189,6 +1285,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>מילות יחס <span class="fa">حروفِ اضافه</span></h2>
 <p class="intro">מילות יחס מראות את היחס בין שני שמות, או בין שם לפועל, ויוצרות צירופי יחס במשפט. כמו בעברית, הן באות לפני השם. בפרסית יש שני סוגים: פשוטות, שעומדות לבד, ומורכבות, שהן במקור שמות עצם ולכן מתחברות לשם שאחריהן באזאפה.</p>
 <p class="src">במודל: מצגת "מילות יחס" · "בוחן 2 לדוגמה" · מטלה 6 (חלק 3) · מטלה 7 (חלק 1)</p>
+<div class="tldr" id="tldr-u09"><p class="tldr-h">בקצרה</p><ul>
+<li>מילות יחס פשוטות, בלי אזאפה: <span class="fa">از، به، با، در، تا</span>.</li>
+<li>מילות יחס מורכבות הן במקור שמות עצם, ולכן מקבלות אזאפה: <span class="fa">رویِ میز · زیرِ درخت · کنارِ خانه</span>.</li>
+<li>איפה? = <span class="fa">در</span>: <span class="fa">در خانه بودم</span>. לאן? = <span class="fa">به</span>: <span class="fa">به خانه رفتم</span>.</li>
+<li>"ל־" של מקבל היא <span class="fa">به</span>: <span class="fa">به مادرم گفتم</span> (אמרתי לאמא שלי).</li>
+<li>יש פעלים עם מילת יחס קבועה: <span class="fa">به … گوش دادن</span> (להקשיב ל־).</li>
+</ul></div>
 <div class="grid">
 
 <div class="card"><h3>1. מילות יחס פשוטות: בלי אזאפה</h3>
@@ -1292,6 +1395,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>כינוי הקניין החבור <span class="fa">کتابم، کتابت، کتابش</span></h2>
 <p class="intro">עד עכשיו "שלי" נבנה מאזאפה + כינוי גוף (<span class="fa">خانهٔ من، برادرِ شما</span>). יש דרך שנייה, קצרה ונפוצה מאוד: סיומת לא מוטעמת בסוף שם העצם, או בסוף שם התואר האחרון בצירוף.</p>
 <p class="src">במודל: מצגת "כינוי קניין חבור" · מטלה 7 (חלק 1, עם טבלת הסיומות)</p>
+<div class="tldr" id="tldr-u10"><p class="tldr-h">בקצרה</p><ul>
+<li>סיומות קניין: <span class="fa">ـَم، ـَت، ـَش، ـِمان، ـِتان، ـِشان</span>. <span class="fa">کتابم</span> = הספר שלי, בדיוק כמו <span class="fa">کتابِ من</span>.</li>
+<li>אחרי <span class="fa">ا</span> או <span class="fa">و</span> מוסיפים <span class="fa">ی</span>: <span class="fa">غذایتان</span> (האוכל שלכם).</li>
+<li>אחרי <span class="fa">ه</span> שקטה מוסיפים <span class="fa">ا</span>, ביחיד בלבד: <span class="fa">خانه&zwnj;ام</span>, אבל <span class="fa">خانه&zwnj;مان</span>.</li>
+<li>בצירוף עם תואר הסיומת באה בסוף: <span class="fa">کتابِ خوبم</span> (הספר הטוב שלי).</li>
+<li>זהירות: <span class="fa">ـم</span> יכולה להיות גם אוגד: <span class="fa">خسته&zwnj;ام</span> = אני עייף. ההקשר מכריע.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card"><h3>הסיומות</h3>
@@ -1391,6 +1501,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>מילות שאלה <span class="fa">کلمات پرسشی</span></h2>
 <p class="intro">עשר מילים שבעזרתן שואלים כמעט כל שאלה. הכלל שחשוב לזכור: מילת השאלה נכנסת <b>למקום שבו תעמוד התשובה</b>, ושאר המשפט לא זז. הפועל נשאר בסוף.</p>
 <p class="src">במודל: מילות השאלה בפרסית (טבלה) · מטלה 8 (שאלות ותשובות בעל פה)</p>
+<div class="tldr" id="tldr-u11"><p class="tldr-h">בקצרה</p><ul>
+<li>מילת השאלה נכנסת למקום של התשובה, ושאר המשפט לא זז: <span class="fa">علی کجا رفت؟</span></li>
+<li><span class="fa">کی</span> מי · <span class="fa">چه / چی</span> מה · <span class="fa">کجا</span> איפה · <span class="fa">کِی</span> מתי · <span class="fa">چرا</span> למה · <span class="fa">چطور</span> איך · <span class="fa">کدام</span> איזה.</li>
+<li>עם <span class="fa">است</span>: <span class="fa">کیست، چیست، کجاست</span>.</li>
+<li><span class="fa">چند</span> = כמה יחידות, ואחריו יחיד: <span class="fa">چند کتاب</span>. <span class="fa">چقدر</span> = כמה כמות: <span class="fa">چقدر پول</span>.</li>
+<li>שאלת כן/לא: אותו משפט עם הטעמה עולה, או <span class="fa">آیا</span> בהתחלה.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -1508,6 +1625,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>המספר המונה והנומרטיב <span class="fa">رابط شماری</span></h2>
 <p class="intro">איך סופרים בפרסית: המספרים מאפס ועד אלפים, איך בונים מספר מורכב עם <span class="fa">و</span>, ואיך מצמידים מספר לשם עצם. הכלל המרכזי: אחרי מספר שם העצם נשאר <b>ביחיד</b>, ואין ביניהם אזאפה.</p>
 <p class="src">במודל: מצגת המספר המונה והנומרטיב · המספרים מ־1 עד 10 · המספרים מ־11 עד 99 · טבלת סיכום המספר המונה · מטלה 9</p>
+<div class="tldr" id="tldr-u12"><p class="tldr-h">בקצרה</p><ul>
+<li>מספר מורכב בונים מהגדול לקטן, עם <span class="fa">و</span> בין החלקים: <span class="fa">سیصد و شصت و پنج</span> (365).</li>
+<li>אחרי מספר, שם העצם ביחיד ובלי אזאפה: <span class="fa">سه کتاب</span>.</li>
+<li>לעיתים קרובות בא נומרטיב בין המספר לשם: <span class="fa">چهار تا مار · ده نفر هنرمند · سه دانه مداد</span>.</li>
+<li><span class="fa">تا</span> הוא הנומרטיב הכללי, והוא היחיד שלא בא אחרי <span class="fa">یک</span>: <span class="fa">یک گربه</span>.</li>
+<li>שנה: <span class="fa">در سالِ دو هزار و سه</span> (בשנת 2003).</li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -1696,6 +1820,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>הביטוי "שלי, שלך" <span class="fa">مالِ</span></h2>
 <p class="intro">"הספר <b>שלי</b>" ו"הספר הזה <b>שלי</b>" הם שני מבנים שונים בפרסית. כש"של מישהו" הוא הנשוא של המשפט (מה שנאמר על הנושא), משתמשים ב־<span class="fa">مالِ</span>, ולא באזאפה רגילה.</p>
 <p class="src">במודל: מצגת הביטוי <span class="fa">مال</span> (שיעור 9) · מטלה 9 (דף עבודה 7: הביטוי <span class="fa">مال</span> והמשך כינויי הקניין)</p>
+<div class="tldr" id="tldr-u13"><p class="tldr-h">בקצרה</p><ul>
+<li>"הספר שלי" (צירוף) = <span class="fa">کتابِ من</span>. "הספר הזה שלי" (משפט) = <span class="fa">این کتاب مالِ من است</span>.</li>
+<li>אחרי <span class="fa">مالِ</span> בא כינוי גוף מלא או שם עצם, ואז אוגד: <span class="fa">این خانه مالِ علی است</span>.</li>
+<li>ל־<span class="fa">مال</span> עצמו אף פעם אין סיומת קניין.</li>
+<li>אחרי תנועה <span class="fa">است</span> מתקצר ונצמד: <span class="fa">مالِ توست · مالِ ماست</span>.</li>
+<li>שלילה: <span class="fa">مالِ من نیست</span>. שאלה: <span class="fa">مالِ کیست؟</span></li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -1776,6 +1907,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>סדר הרכיבים במשפט והמושא הישיר <span class="fa">مفعول مستقیم</span></h2>
 <p class="intro">הפועל תמיד בסוף, ומה שלפניו מסודר לפי תבנית קבועה. מושא ישיר מיודע ("<b>את</b> ה...") מסומן ב־<span class="fa">را</span>, שבא אחריו.</p>
 <p class="src">במודל: מבנה משפט + מושא ישיר · רשימת מילים 4 · מטלה 10 (טקסט לתרגום, תרגומים, סימון אזאפה)</p>
+<div class="tldr" id="tldr-u14"><p class="tldr-h">בקצרה</p><ul>
+<li>הפועל תמיד בסוף. הסדר: (זמן) · נושא · תיאורים · מושא · פועל.</li>
+<li>מושא ישיר מיודע מקבל <span class="fa">را</span> אחריו: <span class="fa">علی را دیدم</span>.</li>
+<li>מושא לא מיודע בא בלי <span class="fa">را</span>: <span class="fa">کتابی خریدم</span>.</li>
+<li><span class="fa">را</span> בא אחרי כל הצירוף: <span class="fa">کتابِ قرمزِ برادرم را خواندم</span>.</li>
+<li>מושא עקיף בא עם מילת יחס: <span class="fa">به علی گفتم</span>.</li>
+</ul></div>
 <div class="grid">
 
 <div class="card">
@@ -1891,6 +2029,31 @@ footer p{margin:0 0 6px;max-width:80ch}
 <p class="kicker">יחידה 15</p>
 <h2>עבר ממושך: گذشته استمراری</h2>
 <p class="intro">הצורה פשוטה: <span class="fa">می</span> + העבר הפשוט. הקושי הוא להחליט <b>מתי</b> להשתמש בו, כי בעברית יש רק עבר אחד.</p>
+<div class="tldr" id="tldr-past"><p class="tldr-h">בקצרה</p><ul>
+<li>הצורה: <span class="fa">می</span> + עבר פשוט: <span class="fa">می&zwnj;خواندم</span>. השלילה: <span class="fa">نمی&zwnj;خواندم</span>.</li>
+<li>פעולת רקע, שבתוכה קרתה פעולה אחרת: <span class="fa">وقتی که درس می&zwnj;خواندم، پدرم آمد</span>.</li>
+<li>הרגל, פעולה שחזרה: <span class="fa">هر شب کتاب می&zwnj;خواندم</span>.</li>
+<li>פעולה נקודתית שהסתיימה = עבר פשוט: <span class="fa">دیروز یک کتاب خریدم</span>.</li>
+<li><span class="fa">بودن</span> ו־<span class="fa">داشتن</span> לא מקבלים <span class="fa">می</span>: <span class="fa">وقتی که بچه بودم…</span></li>
+</ul></div>
+<div class="widget">
+<div class="panel" aria-labelledby="tl-h">
+<h2 id="tl-h">איזה עבר? נקודה, רקע או הרגל</h2>
+<p class="sub">הדוגמאות מהמצגת שלכם. <span class="k">כתום</span> = עבר פשוט, <span class="t">טורקיז</span> = עבר ממושך.</p>
+<div class="tl">
+<div class="row"><div class="lab">עבר פשוט<small>פעולה נקודתית שהסתיימה</small></div>
+<div class="track"><span class="dot" style="inset-inline-start:58%"></span></div>
+<p class="fa">دیروز یک کتاب <span class="k">خریدم</span>.</p><p class="he2">אתמול קניתי ספר.</p></div>
+<div class="row"><div class="lab">עבר ממושך<small>פעולת רקע, ופעולה שקוטעת אותה</small></div>
+<div class="track"><span class="span" style="inset-inline-start:12%;width:76%"></span><span class="dot" style="inset-inline-start:55%"></span></div>
+<p class="fa">وقتی که درس <span class="t">می&zwnj;خواندم</span>، پدرم <span class="k">آمد</span>.</p><p class="he2">בזמן שלמדתי, אבי הגיע.</p></div>
+<div class="row"><div class="lab">עבר ממושך<small>הרגל, פעולה שחוזרת</small></div>
+<div class="track"><span class="dot s" style="inset-inline-start:8%"></span><span class="dot s" style="inset-inline-start:24%"></span><span class="dot s" style="inset-inline-start:40%"></span><span class="dot s" style="inset-inline-start:56%"></span><span class="dot s" style="inset-inline-start:72%"></span><span class="dot s" style="inset-inline-start:88%"></span></div>
+<p class="fa">در گذشته هر شب کتاب <span class="t">می&zwnj;خواندم</span>.</p><p class="he2">בעבר הייתי קורא ספר כל ערב.</p></div>
+<p class="arrow">הזמן זורם מימין לשמאל ←</p>
+</div>
+</div>
+</div>
 <div class="grid">
 <div class="card">
 <h3>הצורה</h3>
@@ -1953,6 +2116,26 @@ footer p{margin:0 0 6px;max-width:80ch}
 <p class="kicker">יחידה 16</p>
 <h2>ערך היתרון: صفت تفضیلی</h2>
 <p class="intro">בעברית "יותר" היא מילה נפרדת לפני התואר. בפרסית אין מילה כזו: מוסיפים לתואר את הסיומת <b class="fa">ـتر</b>. ה"מ־" של ההשוואה ("גדול <b>מ</b>...") היא מילת היחס <b class="fa">از</b>.</p>
+<div class="tldr" id="tldr-comp"><p class="tldr-h">בקצרה</p><ul>
+<li>יתרון: תואר + <span class="fa">ـتر</span>, וה"מ־" היא <span class="fa">از</span>: <span class="fa">علی از من بزرگ&zwnj;تر است</span>.</li>
+<li>הפלגה: תואר + <span class="fa">ـترین</span>, <b>לפני</b> שם העצם ובלי אזאפה: <span class="fa">بزرگ&zwnj;ترین شهر</span>.</li>
+<li>יוצאי דופן: <span class="fa">خوب ← بهتر، بهترین</span> · <span class="fa">زیاد ← بیشتر، بیشترین</span>.</li>
+<li>אפשר לכתוב מחובר או בחצי רווח. אחרי <span class="fa">ه</span> שקטה חובה בנפרד: <span class="fa">تازه&zwnj;تر</span>.</li>
+<li>"הכי" בתור נשוא: <span class="fa">از همه</span>: <span class="fa">علی از همه بزرگ&zwnj;تر است</span>.</li>
+</ul></div>
+<div class="widget">
+<div class="panel" aria-labelledby="lad-h">
+<h2 id="lad-h">סולם התארים</h2>
+<p class="sub">בחר תואר וראה איך הוא עולה דרגה: ـتر ליתרון, ـترین להפלגה.</p>
+<div class="chips" id="chips" role="group" aria-label="בחירת תואר"></div>
+<div class="ladder" id="ladder" aria-live="polite">
+<div class="step"><div class="bar"><b class="big fa" id="l0"></b></div><span class="he" id="h0"></span><span class="tr" dir="ltr" id="t0"></span></div>
+<div class="step"><div class="bar"><b class="big fa" id="l1"></b></div><span class="he" id="h1"></span><span class="tr" dir="ltr" id="t1"></span></div>
+<div class="step"><div class="bar"><b class="big fa" id="l2"></b></div><span class="he" id="h2"></span><span class="tr" dir="ltr" id="t2"></span></div>
+</div>
+<p class="note" id="lnote"></p>
+</div>
+</div>
 <div class="grid">
 <div class="card">
 <h3>הכלל ומבנה המשפט</h3>
@@ -2060,7 +2243,14 @@ footer p{margin:0 0 6px;max-width:80ch}
 <section class="band unit" id="present"><div class="wrap">
 <p class="kicker">יחידה 17</p>
 <h2>הווה: زمان حال</h2>
-<p class="intro">ההווה בנוי כמו העבר הממושך, עם הבדל אחד: במקום גזע העבר משתמשים ב<b>גזע ההווה</b>. את גזע העבר מוצאים תמיד משם הפועל; את גזע ההווה לפעמים צריך לזכור בעל פה (<a href="#stems">טבלה למטה</a>).</p>
+<p class="intro">ההווה בנוי כמו העבר הממושך, עם הבדל אחד: במקום גזע העבר משתמשים ב<b>גזע ההווה</b>. את גזע העבר מוצאים תמיד משם הפועל; את גזע ההווה לפעמים צריך לזכור בעל פה (<a href="#stems">בטבלת הגזעים</a>).</p>
+<div class="tldr" id="tldr-present"><p class="tldr-h">בקצרה</p><ul>
+<li>הצורה: <span class="fa">می</span> + גזע ההווה + סיומת: <span class="fa">می&zwnj;خرم، می&zwnj;خری، می&zwnj;خرد…</span></li>
+<li>גזע ההווה: בפעלים רגולריים מורידים את הסיומת (<span class="fa">خریدن ← خر</span>). באי־רגולריים צריך לזכור (<span class="fa">دیدن ← بین · گرفتن ← گیر</span>), וכולם ב<a href="#stems">טבלת הגזעים</a>.</li>
+<li>בגוף שלישי יחיד הסיומת היא <span class="fa">ـد</span>: <span class="fa">می&zwnj;رود</span>. בעבר אין שם סיומת.</li>
+<li><span class="fa">داشتن</span> בלי <span class="fa">می</span>: <span class="fa">دارم / ندارم</span>. <span class="fa">بودن</span> בהווה הוא האוגד.</li>
+<li>שלילה: <span class="fa">نمی&zwnj;روم</span>. ההווה משמש גם לעתיד קרוב: <span class="fa">فردا می&zwnj;روم</span>.</li>
+</ul></div>
 <div class="grid">
 <div class="card">
 <h3>הצורה</h3>
@@ -2168,6 +2358,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <p class="kicker">יחידות 16–18</p>
 <h2>ביטויי זמן, ימים ומספרים</h2>
 <p class="intro">שתי רשימות ביטויי הזמן מהמודל (עבר, הווה ועתיד), ימי השבוע, והמספרים שצריך כדי לכתוב שנה.</p>
+<div class="tldr" id="tldr-time"><p class="tldr-h">בקצרה</p><ul>
+<li>השבוע מתחיל ב־<span class="fa">شنبه</span> (שבת): <span class="fa">یکشنبه</span> ראשון, <span class="fa">دوشنبه</span> שני … <span class="fa">جمعه</span> שישי, יום המנוחה.</li>
+<li>עבר: <span class="fa">دیروز، دیشب، هفتهٔ گذشته، پارسال</span>. עתיד: <span class="fa">فردا، امشب، هفتهٔ آینده، سالِ آینده</span>.</li>
+<li>"לפני" ו"בעוד": הכמות באה קודם: <span class="fa">ده روز پیش · ده روزِ دیگر</span>.</li>
+<li><span class="fa">گذشته</span> ו־<span class="fa">آینده</span> באים אחרי שם העצם, עם אזאפה: <span class="fa">ماهِ آینده</span>.</li>
+<li>אחרי מספר, שם העצם ביחיד: <span class="fa">ده روز</span>, לא <span class="fa">ده روزها</span>.</li>
+</ul></div>
 <div class="grid">
 <div class="card">
 <h3>עבר מול עתיד</h3>
@@ -2231,6 +2428,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <p class="kicker">יחידה 19</p>
 <h2>ציווי: وجه امری</h2>
 <p class="intro">כמו בעברית, יש ציווי רק לגוף שני: יחיד ("אתה/את") ורבים ("אתם", וגם פנייה מנומסת לאדם אחד). בונים אותו מ<b>גזע ההווה</b>.</p>
+<div class="tldr" id="tldr-imp"><p class="tldr-h">בקצרה</p><ul>
+<li>יחיד: <span class="fa">بـ</span> + גזע ההווה: <span class="fa">برو! بنویس!</span> רבים, וגם בנימוס: + <span class="fa">ید</span>: <span class="fa">بروید!</span></li>
+<li>שלילה: <span class="fa">نـ</span> במקום <span class="fa">بـ</span>: <span class="fa">نرو! نخورید!</span> (לא <span class="fa">نمی</span>).</li>
+<li>גזע שמתחיל ב־<span class="fa">آ</span> או <span class="fa">ا</span>: <span class="fa">بیا! · بیاور! · بیفت!</span></li>
+<li>בפעלים מורכבים עם <span class="fa">کردن</span> או <span class="fa">شدن</span> ה־<span class="fa">بـ</span> בדרך כלל נשמט: <span class="fa">کار کن!</span> בשאר הוא נשאר: <span class="fa">حرف بزن!</span></li>
+<li><span class="fa">بودن</span>: <span class="fa">باش! باشید!</span> ובפעלים עם התחילית <span class="fa">بر</span> אין <span class="fa">بـ</span>: <span class="fa">برگرد!</span></li>
+</ul></div>
 <div class="grid">
 <div class="card">
 <h3>הצורה</h3>
@@ -2284,6 +2488,13 @@ footer p{margin:0 0 6px;max-width:80ch}
 <h2>סוביונקטיב: <span class="fa">وجه التزامی</span></h2>
 <p class="intro">זו צורת הפועל שבאה אחרי "רוצה ש…", "יכול…", "חייב…" ו"אולי…". בעברית אומרים "אני רוצה <b>ללכת</b>", עם שם פועל. בפרסית מטים גם את הפועל השני, כאילו אומרים "אני רוצה <b>שאלך</b>".</p>
 <p class="src">במודל: מילים שגוררות סוביונקטיב · در بارۀ تاریخ ایران (רשימת מילים, נמצאת בעמוד <a href="./#vocab">אוצר המילים</a>). מצגת ליחידה הזו עוד לא עלתה, ולכן ההסבר כאן כתוב על ידי. כשהמצגת תעלה, כדאי להשוות.</p>
+<div class="tldr" id="tldr-u20"><p class="tldr-h">בקצרה</p><ul>
+<li>אחרי "רוצה", "יכול", "חייב", "אולי", "מקווה" ו"עד ש־", הפועל השני בסוביונקטיב: <span class="fa">می&zwnj;خواهم بروم</span> (אני רוצה ללכת).</li>
+<li>הצורה: <span class="fa">بـ</span> + גזע ההווה + סיומת: <span class="fa">بروم، بروی، برود…</span></li>
+<li>שלילה: <span class="fa">نـ</span> במקום <span class="fa">بـ</span>: <span class="fa">نروم</span>. ומ־<span class="fa">بودن</span>: <span class="fa">باشم، باشی، باشد…</span></li>
+<li>אותם כללים כמו בציווי: <span class="fa">کار کنم</span> (בלי <span class="fa">بـ</span>), <span class="fa">حرف بزنم</span>, <span class="fa">برگردم</span>.</li>
+<li>נושא אחר = גוף אחר: <span class="fa">می&zwnj;خواهم (که) تو بیایی</span> (אני רוצה שתבוא). <span class="fa">باید</span> ו־<span class="fa">شاید</span> לא מוטים.</li>
+</ul></div>
 <div class="grid">
 <div class="card">
 <h3>איך בונים</h3>

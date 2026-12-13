@@ -129,3 +129,143 @@ prog();
 $('openAll').addEventListener('click',()=>{for(const d of document.querySelectorAll('#practice details'))d.open=true});
 $('closeAll').addEventListener('click',()=>{for(const d of document.querySelectorAll('#practice details'))d.open=false});
 }
+
+/* ---- one unit at a time ----
+   The page holds every section, but shows only one "view" (a unit, a reference page or
+   an exam page) at a time, or the home screen of cards. The address (#u07, #past, #days…)
+   says what to show, so old links still work: a link to anything inside a section opens
+   that section's view and scrolls to it. Unit views open with the "in short" box; the full
+   explanation unfolds on request, and that choice is remembered. */
+{
+const $=id=>document.getElementById(id);
+const VIEWS=[
+ ...['u01','u02','u03','u04','u05','u06','u07','u08','u09','u10','u11','u12','u13','u14'].map((k,i)=>({k,s:[k],n:i+1})),
+ {k:'past',s:['past'],n:15},{k:'comp',s:['comp','sup'],n:16},{k:'present',s:['present','daily'],n:17},
+ {k:'time',s:['time'],n:18},{k:'imp',s:['imp'],n:19},{k:'u20',s:['u20'],n:20},
+ {k:'stems',s:['stems'],g:'דף עזר'},{k:'tenses',s:['tenses'],g:'דף עזר'},{k:'ezafe',s:['ezafe'],g:'דף עזר'},{k:'texts',s:['texts'],g:'דף עזר'},
+ {k:'exam',s:['exam'],g:'לקראת המבחן'},{k:'practice',s:['practice'],g:'לקראת המבחן'},{k:'checklist',s:['checklist'],g:'לקראת המבחן'}
+];
+const byKey=new Map(VIEWS.map(v=>[v.k,v]));
+const ofSection=new Map(); VIEWS.forEach(v=>v.s.forEach(id=>ofSection.set(id,v)));
+const home=$('home'), main=document.querySelector('main');
+const sections=[...main.querySelectorAll(':scope > section')];
+const card=k=>home.querySelector(`a[data-v="${k}"]`);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+VIEWS.forEach(v=>{const b=card(v.k)&&card(v.k).querySelector('b');v.t=esc(b?b.textContent.trim():$(v.s[0]).querySelector('h2').textContent.trim())});
+const label=v=>v.n?`יחידה ${v.n}`:v.g;
+const TITLE=document.title;
+
+// saved state: units marked as read, and whether the full explanation stays open
+const RKEY='fa-gread',FKEY='fa-gfull';
+let read={};try{read=JSON.parse(localStorage.getItem(RKEY)||'{}')||{}}catch(e){read={}}
+let fullPref=false;try{fullPref=localStorage.getItem(FKEY)==='1'}catch(e){}
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+// wrap everything after the "in short" box in .full, and add the unfold button
+VIEWS.forEach(v=>{
+ const box=$('tldr-'+v.k); if(!box) return;
+ v.brief=true;
+ const full=document.createElement('div'); full.className='full'; full.id='full-'+v.k;
+ while(box.nextSibling) full.appendChild(box.nextSibling);
+ box.after(full);
+ v.s.slice(1).forEach(id=>$(id).classList.add('full'));
+ const b=document.createElement('button'); b.type='button'; b.className='tldr-more'; b.setAttribute('aria-controls',full.id);
+ b.innerHTML='<span class="chev" aria-hidden="true">▾</span><span class="lbl"></span>';
+ box.appendChild(b);
+ b.addEventListener('click',()=>{
+  const open=document.body.classList.contains('brief');
+  fullPref=open; save(FKEY,open?'1':'0'); setBrief(!open);
+  if(!open) box.scrollIntoView({block:'start'});
+ });
+});
+function setBrief(on){
+ document.body.classList.toggle('brief',on);
+ document.querySelectorAll('.tldr-more').forEach(b=>{
+  b.setAttribute('aria-expanded',String(!on));
+  b.querySelector('.lbl').textContent=on?'להסבר המלא: דוגמאות, מלכודות ותרגול':'לקפל ולחזור לתקציר';
+ });
+}
+
+// bar at the top of a view, and previous / next at the bottom
+const bar=document.createElement('nav'); bar.className='ubar'; bar.setAttribute('aria-label','ניווט בין היחידות'); bar.hidden=true;
+bar.innerHTML='<div class="ubar-in"><a class="home" href="#home">→ כל היחידות</a><span class="where" id="uwhere"></span>'
+ +'<a class="arr" id="uprev" aria-label="הקודם">›</a><a class="arr" id="unext" aria-label="הבא">‹</a></div>';
+main.before(bar);
+const nav=document.createElement('nav'); nav.className='unav'; nav.setAttribute('aria-label','סיום היחידה'); nav.hidden=true;
+nav.innerHTML='<button type="button" class="done" id="udone" aria-pressed="false"></button><div class="pn" id="upn"></div>';
+main.after(nav);
+
+let cur=null;
+const linkTo=(v,cls,dir)=>v?`<a class="${cls}" href="#${v.k}"><small>${dir}</small><span>${label(v)} · ${v.t}</span></a>`:`<span class="none"></span>`;
+function show(v,target){
+ const first=cur!==v; cur=v;
+ sections.forEach(sec=>{sec.hidden=v?!v.s.includes(sec.id):sec!==home});
+ document.body.classList.toggle('inview',!!v);
+ bar.hidden=nav.hidden=!v;
+ if(!v){
+  document.title=TITLE; paintHome(); return;
+ }
+ const i=VIEWS.indexOf(v), prev=VIEWS[i-1], next=VIEWS[i+1];
+ $('uwhere').innerHTML=`${v.n?`יחידה ${v.n} <small>מתוך 20</small>`:v.g} · ${v.t}`;
+ for(const [el,w] of [[$('uprev'),prev],[$('unext'),next]]){
+  if(w){el.href='#'+w.k;el.removeAttribute('aria-disabled');el.title=label(w)+' · '+card(w.k).querySelector('b').textContent.trim()}else{el.removeAttribute('href');el.setAttribute('aria-disabled','true');el.title=''}
+ }
+ $('upn').innerHTML=linkTo(prev,'prev','→ הקודם')+linkTo(next,'next','הבא ←');
+ paintDone();
+ setBrief(!!v.brief && !fullPref && !(target && insideFull(target)));
+ document.title=label(v)+': '+$(v.s[0]).querySelector('h2').textContent.trim()+' · דקדוק פרסית 38126';
+ if(first) save('fa-glast',v.k);
+}
+const insideFull=el=>!!el.closest('.full');
+function paintDone(){
+ const b=$('udone'), on=!!read[cur.k];
+ b.setAttribute('aria-pressed',String(on));
+ b.textContent=on?'✓ סימנת שקראת (ללחוץ כדי לבטל)':(cur.n?'סיימתי לקרוא את היחידה ✓':'סיימתי לקרוא ✓');
+}
+$('udone').addEventListener('click',()=>{
+ if(read[cur.k]) delete read[cur.k]; else read[cur.k]=1;
+ save(RKEY,JSON.stringify(read)); paintDone();
+});
+function paintHome(){
+ VIEWS.forEach(v=>{const a=card(v.k); if(a) a.classList.toggle('read',!!read[v.k])});
+ const units=VIEWS.filter(v=>v.n), done=units.filter(v=>read[v.k]).length;
+ let last=null;try{last=byKey.get(localStorage.getItem('fa-glast'))}catch(e){}
+ $('hprog').innerHTML=(done?`קראת ${done} מתוך 20 יחידות.`:'')
+  +(last?` <a href="#${last.k}">להמשיך מאיפה שעצרת: ${label(last)} · ${last.t} ←</a>`:'');
+ home.querySelectorAll('.gprog').forEach(el=>{
+  const ks=[...el.closest('.hgroup').querySelectorAll('a[data-v]')].map(a=>a.dataset.v);
+  const d=ks.filter(k=>read[k]).length; el.textContent=d?`${d}/${ks.length} ✓`:'';
+ });
+}
+
+// which view does the address point to?
+function route(){
+ const id=decodeURIComponent(location.hash.slice(1));
+ if(!id||id==='home'||id==='map'){
+  const last=cur; show(null);
+  const a=last&&card(last.k);
+  home.querySelectorAll('a.last').forEach(x=>x.classList.remove('last'));
+  if(a){a.classList.add('last');a.scrollIntoView({block:'center'});a.focus({preventScroll:true})}else window.scrollTo(0,0);
+  return;
+ }
+ const el=document.getElementById(id);
+ const sec=el&&el.closest('main > section');
+ const v=sec&&ofSection.get(sec.id);
+ if(!v){show(null);window.scrollTo(0,0);return}
+ const inner=el!==$(v.s[0]);   // e.g. #days inside a unit, or #sup, the second section of unit 16
+ show(v,inner?el:null);
+ if(inner){el.scrollIntoView({block:'start'});return}
+ window.scrollTo(0,0);
+ const h=$(v.s[0]).querySelector('h2'); h.tabIndex=-1; h.focus({preventScroll:true});   // screen readers start at the new unit
+}
+addEventListener('hashchange',route);
+route();
+
+// print everything: show all sections for the print dialog only
+$('printAll').addEventListener('click',()=>{
+ document.body.classList.add('printall');
+ const wasBrief=document.body.classList.contains('brief'); document.body.classList.remove('brief');
+ const done=()=>{document.body.classList.remove('printall'); if(wasBrief) document.body.classList.add('brief'); removeEventListener('afterprint',done)};
+ addEventListener('afterprint',done); print();
+});
+}
