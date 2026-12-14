@@ -22,7 +22,7 @@ _insert_after('L4', {'LT1':'ביטויי זמן – עבר (יח׳ 16)','LT2':'�
 _insert_after('P15', {'P16':'מצגת ערך היתרון וההפלגה (יח׳ 16)','P16T':'משפטים לתרגום 22.11 (יח׳ 16)','P16K':'קטע לתרגום – טראמפ (יח׳ 16)',
                       'P17':'מצגת הווה (יח׳ 17)','P19':'מצגת ציווי (יח׳ 19)','P19T':'תרגול ציווי (יח׳ 19)','P19K':'הטקסט یک کشور سه پایتخت (יח׳ 19)'})
 _insert_after('S', {'F':'הודעות המורה במודל'})
-_insert_after('H11', {'H12':'מטלה 12','H13':'מטלה 13','H15':'מטלה 15'})
+_insert_after('H11', {'H12':'מטלה 12','H13':'מטלה 13','H14':'מטלה 14','H15':'מטלה 15'})
 _insert_after('QZ', {'QM':'מבחן אמצע תשפ"ד לדוגמה','QH':'הטקסט همکاری (מבחן לדוגמה)'})
 W = []
 def w(cat, src, rows, own=False):
@@ -270,13 +270,18 @@ v(COM,'LH',[('تعریف کردن','ta‘rif kardan','לספר, לתאר')], own
 tagw('LH','کمی')
 tagv('LH','خواستن','فکر کردن','دانستن')
 
+# Assignment 14: verbs from the owner's ten sentences (translations are ours).
+v(SIM,'H14',[('گذشتن','gozashtan','לעבור (זמן)'),('خندیدن','khandidan','לצחוק')], own=True)
+v(COM,'H14',[('آموزش دادن','āmuzesh dādan','ללמד, לאמן'),('دوش گرفتن','dush gereftan','להתקלח'),('لذت بردن','lezzat bordan','ליהנות [از]'),
+  ('متوجه شدن','motavajjeh shodan','לשים לב, להבין'),('دیر کردن','dir kardan','לאחר'),('بازی کردن','bāzi kardan','לשחק'),('پاس دادن','pās dādan','למסור (כדור)')], own=True)
+
 # Present stems. From the teacher's verb list (unit 17) and lists/presentations where given;
 # the rest follow standard grammar. Compound verbs take the stem of their last word.
 PRES = {'رسیدن':'رس','خریدن':'خر','گفتن':'گو','آمدن':'آ','رفتن':'رو','برگشتن':'برگرد','دیدن':'بین','افتادن':'افت','زدن':'زن','خوردن':'خور',
         'نوشتن':'نویس','شنیدن':'شنو','داشتن':'دار','بودن':'باش','کردن':'کن','شدن':'شو','خواندن':'خوان','گرفتن':'گیر','کشتن':'کش','شکستن':'شکن',
         'ساختن':'ساز','پختن':'پز','دادن':'ده','شستن':'شوی','بردن':'بر','گذاشتن':'گذار','ماندن':'مان','ریختن':'ریز','دانستن':'دان','توانستن':'توان',
         'یافتن':'یاب','گشتن':'گرد','افزودن':'افزا','ایستادن':'ایست','خواستن':'خواه','پرسیدن':'پرس','بستن':'بند','پیوستن':'پیوند','آوردن':'آور',
-        'دویدن':'دو','انداختن':'انداز','فرستادن':'فرست','پذیرفتن':'پذیر','خوابیدن':'خواب','برداشتن':'بردار','دریافتن':'دریاب'}
+        'دویدن':'دو','انداختن':'انداز','فرستادن':'فرست','پذیرفتن':'پذیر','خوابیدن':'خواب','برداشتن':'بردار','دریافتن':'دریاب','گذشتن':'گذر','خندیدن':'خند'}
 
 ORDER = list(SRC)
 def merge(rows, key):
@@ -302,11 +307,24 @@ def apply_tags(items, tags, kind):
     return bad
 _bad = apply_tags(words, TAGW, 'word') + apply_tags(verbs, TAGV, 'verb')
 if _bad: sys.exit('Tag lookups failed:\n' + '\n'.join(_bad))
+# Present tense, 1sg..3pl. داشتن ("have") takes no می; بر/در prefixes go before می; stems in ا/آ and گو add ی.
+NO_MI = {'داشتن', 'دوست داشتن', 'وجود داشتن'}
+PREV = {'برداشتن': 'بر', 'برگشتن': 'بر', 'دریافتن': 'در'}
+def present(fa, pres):
+    *head, last = fa.split()
+    if last == 'بودن': forms = ['هستم', 'هستی', 'است', 'هستیم', 'هستید', 'هستند']
+    else:
+        pv = PREV.get(last, ''); st = pres.split()[-1][len(pv):]
+        if st[-1] in 'اآ' or st == 'گو': st += 'ی'
+        mi = '' if fa in NO_MI else 'می\u200c'
+        forms = [pv + mi + st + e for e in ('م', 'ی', 'د', 'یم', 'ید', 'ند')]
+    return [' '.join(head + [f]) for f in forms]
 for x in verbs:
     parts = x['fa'].split(); x['stem'] = ' '.join(parts[:-1] + [parts[-1][:-1]])
     last = parts[-1]
     x['pres'] = PRES.get(x['fa']) or (' '.join(parts[:-1] + [PRES[last]]) if last in PRES else '')
     if not x['pres']: print('no present stem for', x['fa'], file=sys.stderr)
+    x['now'] = present(x['fa'], x['pres']) if x['pres'] else []
 # Pointed Hebrew transliteration, generated from the Latin one (rules in tools/hebrew_translit.py).
 # HEB_OVERRIDE: Persian -> hand-written Hebrew transliteration, for any word the rules get wrong.
 import importlib.util as _ilu

@@ -277,7 +277,7 @@
         const rows = ALL.filter(x => x.cat === c && pass(x)); if (!rows.length) continue; n += rows.length;
         html += `<section class="group"><h2>${verb ? 'פעלים · ' : ''}${esc(c)}<small>${rows.length}</small></h2><div class="tbl"><table>
           <thead><tr><th>פרסית</th><th>תעתיק עברי</th><th class="tr">תעתיק לטיני</th><th>תרגום</th>${verb ? '<th>גזע עבר</th><th>גזע הווה</th>' : ''}${session ? '<th>אצלי</th>' : ''}<th>מקור</th></tr></thead><tbody>
-          ${rows.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="hb">${esc(x.heb || '')}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}${x.inList ? '' : '<span class="new">לא ברשימה</span>'}${x.own ? '<span class="own" title="המורה לא תרגמה את המילה הזו; התרגום שלנו">תרגום שלי</span>' : ''}</td>${verb ? `<td class="stem">${esc(x.stem)}</td><td class="stem">${esc(x.pres || '')}</td>` : ''}${session ? `<td>${stBadge(statusOf(x.id))}</td>` : ''}<td class="src">${x.src.map(chip).join('')}</td></tr>`).join('')}
+          ${rows.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="hb">${esc(x.heb || '')}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}${x.inList ? '' : '<span class="new">לא ברשימה</span>'}${x.own ? '<span class="own" title="המורה לא תרגמה את המילה הזו; התרגום שלנו">תרגום שלי</span>' : ''}</td>${verb ? `<td class="stem">${esc(x.stem)}</td><td class="stem">${x.now && x.now.length ? `<details><summary>${esc(x.pres)}</summary><div class="fa">${x.now.map(esc).join('<br>')}</div></details>` : esc(x.pres || '')}</td>` : ''}${session ? `<td>${stBadge(statusOf(x.id))}</td>` : ''}<td class="src">${x.src.map(chip).join('')}</td></tr>`).join('')}
           </tbody></table></div></section>`;
       }
       $('#v-out').innerHTML = (html || '<p class="muted" style="padding:30px;text-align:center">אין פריטים שמתאימים לסינון הזה.</p>') +
@@ -427,7 +427,7 @@
     const cur = q.queue[0], x = cur.x, dir = cur.dir, faPrompt = dir === 'fa-he';
     const pct = Math.round(100 * q.done / Math.max(1, q.total));
     const trLine = faPrompt ? trLines(x, q.s.trmode) : '';
-    const meta = `<div class="meta">${esc(x.cat)}${x.kind === 'verb' && x.stem ? ' · גזע עבר: <span class="fa">' + esc(x.stem) + '</span>' : ''}${x.kind === 'verb' && x.pres ? ' · גזע הווה: <span class="fa">' + esc(x.pres) + '</span>' : ''}${x.own ? ' · תרגום שלי' : ''}</div>`;
+    const meta = `<div class="meta">${esc(x.cat)}${x.kind === 'verb' && x.stem ? ' · גזע עבר: <span class="fa">' + esc(x.stem) + '</span>' : ''}${x.kind === 'verb' && x.pres ? ' · גזע הווה: <span class="fa">' + esc(x.pres) + '</span>' : ''}${x.kind === 'verb' && x.now && x.now.length ? ' · הווה: <span class="fa">' + x.now.map(esc).join('، ') + '</span>' : ''}${x.own ? ' · תרגום שלי' : ''}</div>`;
     const promptHtml = `<div class="prompt ${faPrompt ? 'fa' : 'he'}" ${faPrompt ? 'dir="rtl" lang="fa"' : ''}>${esc(promptOf(x, dir))}</div>${trLine}`;
     const answerHtml = `<div class="answer"><div class="big ${faPrompt ? '' : 'fa'}" ${faPrompt ? '' : 'lang="fa"'}>${esc(answerOf(x, dir))}</div>${!faPrompt ? trLines(x, q.s.trmode) : ''}${meta}</div>`;
     let body = '';
