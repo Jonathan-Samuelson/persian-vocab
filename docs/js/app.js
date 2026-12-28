@@ -4,7 +4,7 @@
   const V = window.VOCAB, S = V.sources, Api = window.Api;
   const ALL = [...V.words.map(x => ({ ...x, kind: 'word' })), ...V.verbs.map(x => ({ ...x, kind: 'verb' }))];
   const BY_ID = new Map(ALL.map(x => [x.id, x]));
-  const ORDER_W = ['שם עצם', 'שם תואר', 'כינוי גוף / רמז', 'מילת יחס', 'מילת שאלה', 'מספר', 'נומרטיב (מילית מנייה)', 'תואר פועל / זמן', 'ימות השבוע', 'מילות קישור וביטויים'];
+  const ORDER_W = ['שם עצם', 'שם תואר', 'כינוי גוף / רמז', 'מילת יחס', 'מילת שאלה', 'מספר', 'נומרטיב (מילית מנייה)', 'תואר פועל / זמן', 'ימות השבוע', 'חודשים', 'מילות קישור וביטויים'];
   const ORDER_V = ['פועל פשוט', 'פועל מורכב'];
   const SRC_GROUPS = [
     ['רשימות מילים', k => k[0] === 'L'],
@@ -146,7 +146,7 @@
         </div>
         <p style="text-align:center"><a href="#vocab" id="as-guest">להמשיך לאתר בלי להתחבר ←</a><br>
           <small class="muted">אפשר לעיין ולתרגל גם בלי משתמש, אבל ההתקדמות לא תישמר.</small><br>
-          <a href="grammar.html">ללמוד דקדוק: כל 20 היחידות של הקורס ←</a></p>
+          <a href="grammar.html">ללמוד דקדוק: כל 22 היחידות של הקורס ←</a></p>
       </div>`;
     $('#t-login').onclick = () => { ls.set('fa-login-tab', 'login'); go('#login'); };
     $('#t-reg').onclick = () => { ls.set('fa-login-tab', 'register'); go('#register'); };
@@ -191,6 +191,7 @@
         <nav class="nav" aria-label="ניווט">${links}</nav>
         <div class="who">${who}</div>
       </div>
+      <p class="credit">תודה לנועה גואטה על תרגילי תרגול והמון אנרגיות טובות!!</p>
       ${Api.DEMO ? '<p class="banner">מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה.</p>' : ''}
       ${session ? '' : `<p class="banner guest">אתם צופים באתר כאורחים: אפשר לעיין באוצר המילים ולתרגל, אבל ההתקדמות לא נשמרת.
         כדי לשמור אותה <a href="#login">היכנסו</a> או <a href="#register">צרו משתמש</a>.</p>`}
@@ -537,7 +538,7 @@
   const G_GROUPS = [
     ['יחידות 1–7', id => /^u0[1-7]$/.test(id)],
     ['יחידות 8–14', id => /^u(0[89]|1[0-4])$/.test(id)],
-    ['יחידות 15–20', id => /^u(1[5-9]|20)$/.test(id)],
+    ['יחידות 15–22', id => /^u(1[5-9]|2[0-2])$/.test(id)],
     ['חזרה ומבחן תרגול', id => !/^u\d\d$/.test(id)],
   ];
   let gq = null;   // the running round
@@ -661,7 +662,7 @@
       const multi = split.length > lines.length;
       const typedParts = input.split(multi ? /\s*[·\/\n،,]\s*/ : /\s*[·\/\n]\s*/).map(gLoose).filter(Boolean);
       const looseParts = new Set(parts.map(gLoose));
-      if (typedParts.length && typedParts.every(p => looseParts.has(p) || looseWhole.includes(p))) verdict = 'part';
+      if (looseParts.has(loose) || (typedParts.length && typedParts.every(p => looseParts.has(p) || looseWhole.includes(p)))) verdict = 'part';
     }
     if (verdict === 'none' && looseWhole.some(t => window.Match.distance(loose, t) <= Math.max(1, Math.floor(t.length / 8)))) verdict = 'close';
     // Words of the input that are not words of the prepared answer get marked
