@@ -280,7 +280,7 @@ v(COM,'H14',[('آموزش دادن','āmuzesh dādan','ללמד, לאמן'),('د
 # --- units 20-22 and the final-exam list (added 2026-12-28) ----------
 _insert_after('LH', {'LX':'רשימת מילים למבחן הסוף'})
 _insert_after('P19K', {'P20T':'משפטים לתרגום – סוביונקטיב (יח׳ 20)','P20V':'טבלת הטיית פעלים 20.12','P21':'המספר הסודר והתאריך (יח׳ 21)','P22':'מצגת עתיד (יח׳ 22)'})
-_insert_after('H15', {'H17':'מטלה 17','H18':'מטלה 18','H20':'מטלה 20'})
+_insert_after('H15', {'H17':'מטלה 17','H18':'מטלה 18','H19':'מטלה 19 (لاک‌پشتِ بیچاره)','H20':'מטלה 20'})
 _insert_after('QH', {'QS':'בוחן לדוגמה – סוביונקטיב וציווי','QN':'קובצי הכנה לבוחן (חומר של סטודנטים)'})
 
 # LX: the teacher's list for the final exam (Moodle 229226). Days and the numbers 1-1000 are part of it.
@@ -351,11 +351,22 @@ w(A,'H18',[('مبارک','mobārak','מבורך; "שמח" (בברכות חג)'),
 w(ADV,'H18',[('امشب','emshab','הערב, הלילה')], own=True)
 tagw('H18','دل','لحظه','عزیز','یعنی','طولانی','پاییز','زمستان','پیام'); tagv('H18','امیدوار بودن','ماندن','دوست داشتن','جشن گرفتن')
 
+# assignment 19 (story, no glossary)
+w(N,'H19',[('مرغابی','morghābi','ברווז'),('لاک‌پشت','lākposht','צב'),('آبگیر','ābgir','בריכה, שלולית'),('راهِ حل','rāh-e hal','פתרון'),('چوب','chub','מקל, עץ (החומר)'),
+           ('منقار','menqār','מקור (של ציפור)'),('کلاغ','kalāgh','עורב'),('بوف','buf','ינשוף'),('دهان','dahān','פה'),('زمین','zamin','אדמה, קרקע'),('دستور','dastur','הוראה, פקודה')], own=True)
+w(ADV,'H19',[('مدتی','moddati','זמן מה'),('بالا','bālā','למעלה'),('این‌طور','intowr','כך')], own=True)
+w(A,'H19',[('ساکت','sāket','שקט')], own=True); w(PP,'H19',[('هنگامِ','hengām-e','בזמן, בעת')], own=True)
+w(FN,'H19',[('آره','āre','כן (בדיבור)'),('مگر','magar','האם באמת? (שאלה בתמיהה)'),('هر کس','har kas','כל מי ש-'),('هر چه','har che','כל מה ש-')], own=True)
+w(FN,'H19 QN',[('قبل از اینکه','qabl az inke','לפני ש-')], own=True)
+v(SIM,'H19',[('بردن','bordan','לקחת (למקום), לשאת')], own=True)
+v(COM,'H19',[('خشک شدن','khoshk shodan','להתייבש'),('مجبور شدن','majbur shodan','להיאלץ'),('پرواز کردن','parvāz kardan','לעוף, לטוס'),('غمگین شدن','ghamgin shodan','להתעצב'),
+  ('جیغ زدن','jigh zadan','לצרוח'),('فریاد زدن','faryād zadan','לצעוק'),('جواب دادن','javāb dādan','לענות, להשיב'),('باز کردن','bāz kardan','לפתוח')], own=True)
+v(COM,'H19 QN',[('پیدا کردن','peydā kardan','למצוא')], own=True)
+tagw('H19','پرنده','راه','نباید','غمگین')
+tagv('H19','زندگی کردن','ایستادن','گرفتن','گوش دادن','ماندن','افتادن','ترک کردن','توانستن','خواستن','فکر کردن')
 tagw('H20','طبقه')
 
 # QN: practice files a classmate shared (made with an AI tool); the words the course files do not have
-w(FN,'QN',[('قبل از اینکه','qabl az inke','לפני ש-')], own=True)
-v(COM,'QN',[('پیدا کردن','peydā kardan','למצוא')], own=True)
 w(FN,'QN',[('بهتر است','behtar ast','עדיף (ש-), כדאי')], own=True)
 w(N,'QN',[('رستوران','resturān','מסעדה'),('کافه','kāfe','בית קפה'),('متن','matn','טקסט'),('عکس','aks','תמונה, צילום')], own=True)
 w(ADV,'QN',[('الان','al’ān','עכשיו'),('تنها','tanhā','לבד')], own=True); w(QW,'QN',[('چگونه','chegune','איך? כיצד?')], own=True); w(PR,'QN',[('کسی','kasi','מישהו')], own=True)
@@ -395,7 +406,7 @@ def apply_tags(items, tags, kind):
         hits = [x for x in items if x['fa'] == fa]
         if len(hits) != 1: bad.append(f'{kind} tag {src}: {fa} matched {len(hits)} ({", ".join(x["tr"] for x in hits)})'); continue
         hits[0]['src'] = sorted(set(hits[0]['src']) | {src}, key=ORDER.index)
-        if not src.startswith(('F', 'P16K', 'P19T', 'P19K', 'P22', 'QH', 'QN', 'H18')): hits[0]['own'] = False
+        if not src.startswith(('F', 'P16K', 'P19T', 'P19K', 'P22', 'QH', 'QN', 'H18', 'H19')): hits[0]['own'] = False
     return bad
 _bad = apply_tags(words, TAGW, 'word') + apply_tags(verbs, TAGV, 'verb')
 if _bad: sys.exit('Tag lookups failed:\n' + '\n'.join(_bad))
