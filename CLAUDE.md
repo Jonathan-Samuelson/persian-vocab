@@ -13,15 +13,15 @@ Live at https://jonathan-samuelson.github.io/persian-vocab/ . The owner talks in
 | Grammar practice | `docs/js/grammar_q.js` | Question bank for the "דקדוק לפי נושא" tab of the practice view (`#practice/grammar`, code in `app.js` under "grammar practice"): 26 topics (units 1–22, ezafe, verb conjugation, sentence translation, and `quiz2`, mixed subjunctive / imperative / dates), answers hidden until "פתרתי · הצג תשובה". **Edited by hand.** Started as a copy of the grammar page's questions plus about 90 more; the two are not linked, so a fix in one does not reach the other. In an answer, ` / ` separates alternatives and `( )` marks optional words; the typed-answer check relies on both. Do not add solutions to assignments that are still open, nor vocabulary the teacher did not translate for them. Question `id`s must stay stable: the learner's self-marks are stored per id in localStorage (`fa-gmarks-<user>`), not in Supabase. |
 | Vocabulary data | `docs/js/vocab.js` | **Generated** – never edit by hand. |
 | Vocabulary source | `tools/build_vocab.py` | All words, sources and categories live here as Python data. |
-| Database | Supabase project `zxtrjykeonpnbpklcpns` (Free plan, no card) | Users, PIN hashes, progress. Schema: `supabase/schema.sql`. |
-| Keep-alive | `.github/workflows/keepalive.yml` | Pings Supabase every 3 days so the free project never pauses. |
+| Progress | The reader's own browser (`localStorage`: `fa-local-progress`, `fa-gmarks-<name>`, `fa-setup-<name>` …) | Since 2026-12-28 the site has **no server and no sign-in** (`LOCAL: true` in `js/config.js`): the owner is the only user and does not need one. |
+| Old database (unused) | Supabase project `zxtrjykeonpnbpklcpns` | Its address stopped resolving between 2026-12-22 and 2026-12-25 (paused or deleted). Schema: `supabase/schema.sql`. The account code (sign-in, admin, demo mode) is still in `app.js`/`api.js`, switched off by `LOCAL`. |
 | Owner guide (Hebrew) | `SETUP.md` | Setup, admin, lockout, emergency unlock. |
 
-Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js` (Supabase RPC + a localStorage demo backend), `js/match.js` (lenient answer checking), `js/config.js` (URL + publishable key; empty values = demo mode). `grammar.html` and `booklet.html` keep their scripts in `js/grammar_page.js` and `js/booklet_page.js`.
+Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js` (local storage backend; also the unused Supabase RPC and demo backends), `js/match.js` (lenient answer checking), `js/config.js` (`LOCAL` switch; the old URL + publishable key). `grammar.html` and `booklet.html` keep their scripts in `js/grammar_page.js` and `js/booklet_page.js`.
 
 ## Security
 
-- Every page has a Content-Security-Policy `<meta>`: scripts only from the site itself, **no inline scripts or `onclick=` attributes** (put code in a `.js` file), and `connect-src` lists the Supabase address. If the Supabase project changes, update `connect-src` in `index.html` too, or the app cannot reach the server.
+- Every page has a Content-Security-Policy `<meta>`: scripts only from the site itself, **no inline scripts or `onclick=` attributes** (put code in a `.js` file), and `connect-src` allows only the site itself. If accounts ever come back, add the Supabase address to `connect-src` in `index.html`, or the app cannot reach the server.
 - User data (names, server messages) goes into HTML only through `esc()` in `app.js`. `grammar_q.js` and `vocab.js` are trusted, hand-written or generated content.
 - The app refuses to run inside a frame (clickjacking guard at the top of `boot()` in `app.js`).
 - Server-side limits live in `supabase/schema.sql`: lockout after 10 wrong PINs, at most 10 sessions and 3000 progress rows per user, progress ids must start with `w:` or `v:`, names are letters only. A change there takes effect only after the owner runs the file in the Supabase SQL Editor.
@@ -49,7 +49,7 @@ The site's `docs/booklet.html` is the web version (no page numbers in its conten
 
 ## Testing
 
-- Demo mode: copy `docs/` somewhere, blank out `config.js`, serve with `python -m http.server`. Everything is stored in the browser; class code `demo`; first registered user is admin.
+- Local test: copy `docs/` somewhere and serve it with `python -m http.server`; it behaves like the live site. To test the old accounts code (demo mode), set `LOCAL` to false, blank out the two values in `config.js`, serve with `python -m http.server`. Everything is stored in the browser; class code `demo`; first registered user is admin.
 - Never register test users on the live site with Hebrew names from a Windows shell (the console mangles them); use the browser, and delete test users afterwards in the Supabase SQL Editor.
 
 ## Rules

@@ -1,8 +1,10 @@
 // Data layer. Same function names as the SQL functions in supabase/schema.sql.
-// Real mode calls Supabase over HTTPS; demo mode keeps everything in localStorage.
+// Local mode (the live site): one learner, no sign-in, progress in localStorage.
+// Real mode calls Supabase over HTTPS; demo mode imitates it, accounts included, in localStorage.
 (function () {
   const cfg = window.APP_CONFIG || {};
-  const DEMO = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
+  const LOCAL = !!cfg.LOCAL;
+  const DEMO = !LOCAL && (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY);
 
   class ApiError extends Error { constructor(code, data) { super(code); this.code = code; this.data = data || {}; } }
 
@@ -111,5 +113,19 @@
     async adminExport(t) { const d = db(); admin(d, t); return delay({ exported_at: new Date().toISOString(), users: d.users.map(u => ({ id: u.id, name: u.display_name, is_admin: u.is_admin, created_at: u.created_at, last_seen: u.last_seen })), progress: d.users.flatMap(u => rows(d, u.id).map(r => ({ user_id: u.id, ...r }))) }); },
   };
 
-  window.Api = Object.assign({ DEMO, ApiError }, DEMO ? demo : real);
+  // ---------- local backend (no server, no accounts) ----------
+  const LKEY = 'fa-local-progress';   // item id -> {status, correct, wrong, updated_at}
+  const localLoad = () => { try { return JSON.parse(localStorage.getItem(LKEY)) || {}; } catch (e) { return {}; } };
+  const localStore = p => { try { localStorage.setItem(LKEY, JSON.stringify(p)); } catch (e) { throw new ApiError('NO_STORAGE'); } };
+  const local = {
+    async getProgress() { return Object.entries(localLoad()).map(([item_id, p]) => ({ item_id, ...p })); },
+    async saveProgress(t, items) {
+      const p = localLoad();   // read again every time: another tab may have saved in between
+      for (const it of items) { const o = p[it.id] || { correct: 0, wrong: 0 }; p[it.id] = { status: it.status, correct: o.correct + (it.correct || 0), wrong: o.wrong + (it.wrong || 0), updated_at: new Date().toISOString() }; }
+      localStore(p); return items.length;
+    },
+    async resetMyProgress() { localStore({}); return null; },
+  };
+
+  window.Api = Object.assign({ LOCAL, DEMO, ApiError }, LOCAL ? local : DEMO ? demo : real);
 })();

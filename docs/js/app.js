@@ -26,6 +26,7 @@
     CANNOT_DELETE_SELF: 'אי אפשר למחוק את המשתמש שלך.',
     BAD_MAX: 'מספר המשתמשים המרבי צריך להיות בין 1 ל-30.',
     SERVER_ERROR: 'שגיאה בשרת. נסה שוב בעוד רגע.',
+    NO_STORAGE: 'הדפדפן לא מאפשר לשמור את ההתקדמות (למשל בגלישה פרטית).',
   };
   const errText = e => ERR[e && e.code] || ERR.SERVER_ERROR;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,7 +41,19 @@
   const fmtDate = s => { if (!s) return '—'; const d = new Date(s); return d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); };
 
   // ---------- state ----------
-  let session = ls.get('fa-session', null);      // {token, name, is_admin}
+  // Local mode has one learner and no sign-in. The name is only the ending of the localStorage keys: keep the
+  // one used when the site had accounts, so grammar marks, settings and unsent answers carry over.
+  function localName() {
+    let name = ls.get('fa-local-name', null) || (ls.get('fa-session', null) || {}).name;
+    if (!name) {
+      const names = new Set();
+      try { for (const k of Object.keys(localStorage)) { const m = /^fa-(?:pending|gmarks|gsetup|setup)-(.+)$/.exec(k); if (m && m[1] !== '~guest') names.add(m[1]); } } catch (e) {}
+      name = names.size === 1 ? Array.from(names)[0] : '~guest';
+    }
+    ls.set('fa-local-name', name);
+    return name;
+  }
+  let session = Api.LOCAL ? { token: null, name: localName(), is_admin: false } : ls.get('fa-session', null);   // {token, name, is_admin}
   let progress = new Map();                      // id -> {status, correct, wrong}
   let pending = new Map();                       // id -> {id, status, correct, wrong} not yet saved
   let banner = null;
@@ -76,7 +89,7 @@
       setBanner(null);
     } catch (e) {
       if (e.code === 'SESSION_EXPIRED') return signOut(ERR.SESSION_EXPIRED);
-      setBanner('לא הצלחנו לשמור את ההתקדמות האחרונה. היא נשמרה בדפדפן וננסה שוב אוטומטית.', true);
+      setBanner(e.code === 'NO_STORAGE' ? ERR.NO_STORAGE : 'לא הצלחנו לשמור את ההתקדמות האחרונה. היא נשמרה בדפדפן וננסה שוב אוטומטית.', true);
       clearTimeout(scheduleFlush._t); scheduleFlush._t = setTimeout(flush, 15000);
     } finally { flush.busy = false; }
   }
@@ -182,7 +195,7 @@
       .filter(([k]) => session ? (k !== 'admin' || session.is_admin) : GUEST_VIEWS.includes(k))
       .map(([k, v]) => `<a href="#${k}" ${k === view ? 'aria-current="page"' : ''}>${v}</a>`).join('')
       + '<a href="grammar.html">דקדוק</a><a href="booklet.html">חוברת להדפסה</a>';
-    const who = session
+    const who = Api.LOCAL ? '' : session
       ? `<span>שלום, ${esc(session.name)}</span><button class="linkbtn" id="logout">יציאה</button>`
       : `<span class="muted">צופה כאורח</span><a class="btn small" href="#login">כניסה</a><a class="btn small primary" href="#register">הרשמה</a>`;
     app.innerHTML = `
@@ -197,7 +210,7 @@
         כדי לשמור אותה <a href="#login">היכנסו</a> או <a href="#register">צרו משתמש</a>.</p>`}
       <p id="banner" hidden></p>
       <main id="view"></main>`;
-    if (session) $('#logout').onclick = () => signOut();
+    if (session && !Api.LOCAL) $('#logout').onclick = () => signOut();
     setBanner(banner && banner.text, banner && banner.isErr);
     return $('#view');
   }
@@ -801,7 +814,7 @@
         <div class="stat"><b>${c.fresh}</b><span>עוד לא תרגלתי</span></div>
         <div class="stat"><b>${answers}</b><span>תשובות עד היום</span></div>
       </div>
-      <div class="panel"><h2>לפי מקור</h2><p class="muted" style="margin:0 0 6px">ירוק: ידוע (סימנתם ✓). צהוב: בלמידה (התשובה האחרונה הייתה ✗).</p>${progressBars(statusOf)}</div>
+      <div class="panel"><h2>לפי מקור</h2><p class="muted" style="margin:0 0 6px">ירוק: ידוע (סימנתם ✓). צהוב: בלמידה (התשובה האחרונה הייתה ✗).</p>${progressBars(statusOf)}${Api.LOCAL ? '<p class="muted" style="margin:14px 0 0">ההתקדמות נשמרת בדפדפן הזה בלבד. ניקוי של נתוני הגלישה ימחק אותה, והיא לא עוברת למכשיר אחר.</p>' : ''}</div>
       <div class="panel"><h2>איפוס</h2><p class="muted">מוחק את כל ההתקדמות שלך ומתחיל מחדש. אי אפשר לבטל את זה.</p>
         <div id="reset-area"><button class="btn danger" id="reset">אפס את ההתקדמות שלי</button></div></div>
     </div>`;
@@ -897,6 +910,7 @@
       app.innerHTML = `<div class="login panel"><h2>האתר נפתח בתוך אתר אחר</h2><p>מטעמי אבטחה האתר לא פועל בתוך מסגרת.</p><a class="btn primary" href="${esc(location.href)}" target="_blank" rel="noopener">לפתוח את האתר ישירות</a></div>`;
       return;
     }
+    if (Api.LOCAL) { await loadProgress(); return route(); }
     if (!session) return route();   // visitors land on the site as guests
     try {
       const me = await Api.whoami(session.token);

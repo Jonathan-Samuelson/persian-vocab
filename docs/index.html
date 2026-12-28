@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Security: only this site's own scripts may run, and the page may talk only to the Supabase project in js/config.js.
-     If you move to another Supabase project, change the address in connect-src too. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://zxtrjykeonpnbpklcpns.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Security: only this site's own scripts may run, and the page talks to no other server.
+     To bring back accounts on Supabase, add the project's address to connect-src. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>אוצר מילים פרסית 38126</title>
 <meta name="description" content="תרגול אוצר המילים של פרסית למתחילים 38126: כרטיסיות, מבחן אמריקאי ומעקב התקדמות אישי.">
