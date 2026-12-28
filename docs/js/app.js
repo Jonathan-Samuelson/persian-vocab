@@ -204,7 +204,6 @@
         <nav class="nav" aria-label="ניווט">${links}</nav>
         <div class="who">${who}</div>
       </div>
-      <p class="credit">תודה לנועה גואטה על תרגילי תרגול והמון אנרגיות טובות!!</p>
       ${Api.DEMO ? '<p class="banner">מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה.</p>' : ''}
       ${session ? '' : `<p class="banner guest">אתם צופים באתר כאורחים: אפשר לעיין באוצר המילים ולתרגל, אבל ההתקדמות לא נשמרת.
         כדי לשמור אותה <a href="#login">היכנסו</a> או <a href="#register">צרו משתמש</a>.</p>`}
