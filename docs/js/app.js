@@ -32,6 +32,15 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+  // The digit a key press stands for, or 0. A Persian or Arabic keyboard layout types ۱ / ١ and not 1, and some
+  // layouts type another sign on that key, so the character is not enough: the place of the key counts too.
+  const digitOf = ev => {
+    if (/^[0-9]$/.test(ev.key)) return +ev.key;
+    const i = ev.key && ev.key.length === 1 ? '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ev.key) : -1;
+    if (i >= 0) return i % 10;
+    const m = !ev.shiftKey && /^Digit([0-9])$/.exec(ev.code || '');
+    return m ? +m[1] : 0;
+  };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ls = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -554,17 +563,17 @@
   document.addEventListener('keydown', ev => {
     if (!quiz || quiz.finished || !$('.quiz:not(.gquiz)')) return;
     if (ev.target.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    const q = quiz;
+    const q = quiz, n = digitOf(ev), pick = n >= 1 && n <= 4;
     if (q.s.mode === 'cards') {
       if (ev.repeat) return;   // a key held down must not rate word after word
       const go = ev.key === ' ' || ev.key === 'Enter';
       if (go && ev.target.closest && ev.target.closest('button,a')) return;   // let a focused button work
       if (go && !q.flipped) { ev.preventDefault(); q.flipped = true; renderQuiz($('#view')); }
       else if (go) { ev.preventDefault(); rate(3); }                          // as in Anki: space again = knew it
-      else if (q.flipped && /^[1-4]$/.test(ev.key)) rate(+ev.key);
+      else if (q.flipped && pick) rate(n);
     } else if (q.s.mode === 'mc') {
-      if (!q.answered && /^[1-4]$/.test(ev.key)) { const b = $$('.choice')[+ev.key - 1]; if (b) b.click(); }
-      else if (q.answered && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); const n = $('#next'); if (n) n.click(); }
+      if (!q.answered && pick) { const b = $$('.choice')[n - 1]; if (b) b.click(); }
+      else if (q.answered && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); const b = $('#next'); if (b) b.click(); }
     }
   });
 
@@ -824,8 +833,8 @@
     if (!gq.shown && (ev.key === ' ' || ev.key === 'Enter')) {
       if (ev.target.closest && ev.target.closest('a,button:not(#g-show)')) return;   // let other buttons and links work
       ev.preventDefault(); gq.shown = true; renderGCard($('#view'));
-    } else if (gq.shown && ev.key === '1') gMark(false);
-    else if (gq.shown && ev.key === '2') gMark(true);
+    } else if (gq.shown && digitOf(ev) === 1) gMark(false);
+    else if (gq.shown && digitOf(ev) === 2) gMark(true);
   });
 
   function renderGSummary(el) {
