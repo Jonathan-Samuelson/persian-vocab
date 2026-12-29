@@ -438,6 +438,10 @@ for x in words + verbs:
     x['inList'] = any(s.startswith('L') for s in x['src'])
     if not x['own']: x.pop('own')
     x['heb'] = HEB_OVERRIDE.get(x['fa']) or _ht.to_hebrew(x['tr'])
+# What compound words are made of (tools/word_parts.py): shown on the word cards.
+_spec = _ilu.spec_from_file_location('word_parts', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'word_parts.py'))
+_wp = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_wp)
+print(_wp.attach(words, verbs, _ht.to_hebrew), 'items with word parts')
 unused = [k for k in SRC if not any(k in x['src'] for x in words + verbs)]
 assert not unused, f'sources with no items: {unused}'
 for x in words: x['id'] = 'w:' + x['fa'] + '|' + x['tr'] + ('|cl' if x['cat'].startswith('נומרטיב') else '')

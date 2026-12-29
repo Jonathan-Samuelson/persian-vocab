@@ -330,6 +330,10 @@
   // Transliteration lines under a Persian word, per the practice setting: heb | latin | both | none
   const trLines = (x, mode) => (mode === 'heb' || mode === 'both' ? `<div class="hb">${esc(x.heb || '')}</div>` : '') +
     (mode === 'latin' || mode === 'both' ? `<div class="tr">${esc(x.tr)}</div>` : '');
+  // What a compound word is made of (x.parts = [[fa, latin, hebrew transliteration, meaning], ...], from tools/word_parts.py).
+  const partsHtml = (x, mode) => !x.parts ? '' : `<div class="parts"><div class="ptitle">ממה המילה מורכבת</div>
+    <div class="plist">${x.parts.map(([fa, tr, heb, he]) => `<div class="part"><div class="fa" lang="fa">${esc(fa)}</div>${trLines({ heb, tr }, mode)}<div class="pm">${esc(he)}</div></div>`).join('<span class="plus" aria-hidden="true">+</span>')}</div>
+    ${x.lit ? `<div class="plit">מילולית: ${esc(x.lit)}</div>` : ''}</div>`;
   function saveSetup(s) { ls.set(setupKey(), s); }
   function pool(s) {
     return ALL.filter(x => x.src.some(k => s.sources.includes(k)))
@@ -484,7 +488,7 @@
     const trLine = faPrompt ? trLines(x, q.s.trmode) : '';
     const meta = `<div class="meta">${esc(x.cat)}${x.kind === 'verb' && x.stem ? ' · גזע עבר: <span class="fa">' + esc(x.stem) + '</span>' : ''}${x.kind === 'verb' && x.pres ? ' · גזע הווה: <span class="fa">' + esc(x.pres) + '</span>' : ''}${x.kind === 'verb' && x.now && x.now.length ? ' · הווה: <span class="fa">' + x.now.map(esc).join('، ') + '</span>' : ''}${x.own ? ' · תרגום שלי' : ''}</div>`;
     const promptHtml = `<div class="prompt ${faPrompt ? 'fa' : 'he'}" ${faPrompt ? 'dir="rtl" lang="fa"' : ''}>${esc(promptOf(x, dir))}</div>${trLine}`;
-    const answerHtml = `<div class="answer"><div class="big ${faPrompt ? '' : 'fa'}" ${faPrompt ? '' : 'lang="fa"'}>${esc(answerOf(x, dir))}</div>${!faPrompt ? trLines(x, q.s.trmode) : ''}${meta}</div>`;
+    const answerHtml = `<div class="answer"><div class="big ${faPrompt ? '' : 'fa'}" ${faPrompt ? '' : 'lang="fa"'}>${esc(answerOf(x, dir))}</div>${!faPrompt ? trLines(x, q.s.trmode) : ''}${meta}${partsHtml(x, q.s.trmode)}</div>`;
     let body = '';
     if (q.s.mode === 'cards') {
       body = `<div class="card flip" id="card" role="button" tabindex="0" aria-label="הפוך כרטיס">${promptHtml}${q.flipped ? answerHtml : '<div class="hint">לחצו על הכרטיס או על רווח כדי לראות את התשובה</div>'}</div>

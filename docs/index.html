@@ -184,6 +184,15 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .card .answer .big{font-size:1.6rem;font-weight:700}
 .card .answer .big.fa{font-size:2.2rem}
 .card .meta{font-size:.82rem;color:var(--muted)}
+.parts{margin-top:14px;padding:12px 10px;border-radius:12px;background:var(--surface-2)}
+.ptitle{font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:8px}
+.plist{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:76px;max-width:190px}
+.part .fa{font-size:1.4rem;font-weight:700;line-height:1.5}
+.card .part .hb{font-size:.95rem} .card .part .tr{font-size:.85rem}
+.part .pm{font-size:.9rem;line-height:1.35}
+.plus{color:var(--muted);font-weight:700}
+.plit{margin-top:10px;font-weight:600;font-size:.95rem}
 .hint{font-size:.85rem;color:var(--muted);text-align:center}
 .marks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mark{border-radius:14px;padding:14px;font-size:1.1rem;font-weight:700;border:2px solid}
@@ -227,7 +236,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   td.src{min-width:7rem}
   .card .prompt.fa{font-size:2.1rem}
   .choices{grid-template-columns:1fr}
-  .marks.rates{gap:6px}
+  .marks.rates{gap:6px;position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}   /* always reachable under a long card */
+  .parts{padding:10px 6px} .plist{gap:6px} .part{padding:5px 8px;min-width:64px;max-width:150px} .part .fa{font-size:1.25rem}
   .rates .mark{font-size:.92rem;border-radius:12px}
   .prog{grid-template-columns:1fr auto}
   .prog .pbar{grid-column:1 / -1}
