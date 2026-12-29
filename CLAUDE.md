@@ -14,10 +14,11 @@ Live at https://jonathan-samuelson.github.io/persian-vocab/ . The owner talks in
 | Vocabulary data | `docs/js/vocab.js` | **Generated** – never edit by hand. |
 | Vocabulary source | `tools/build_vocab.py` | All words, sources and categories live here as Python data. |
 | Progress | The reader's own browser (`localStorage`: `fa-local-progress`, `fa-gmarks-<name>`, `fa-setup-<name>` …) | Since 2026-12-28 the site has **no server and no sign-in** (`LOCAL: true` in `js/config.js`): the owner is the only user and does not need one. |
+| Word cards (Anki style) | `docs/js/srs.js`, `rate()` and `duePanel()` in `app.js` | Four ratings: 1 לא ידעתי, 2 ידעתי במעורפל, 3 ידעתי, 4 ידעתי בקלות (order and keys as in Anki; space = 3). `srs.js` holds the scheduling rules (classic Anki SM-2 with Anki's default settings, day starts at 04:00) as pure functions, also loadable in Node for tests. Each word's schedule is the field `s` of its entry in `fa-local-progress`; words that are due appear in "חזרות להיום" on the practice screen. Ratings 3–4 set status ✓, 1–2 set "בלמידה". Multiple choice and typing change the status but never the schedule. |
 | Old database (unused) | Supabase project `zxtrjykeonpnbpklcpns` | Its address stopped resolving between 2026-12-22 and 2026-12-25 (paused or deleted). Schema: `supabase/schema.sql`. The account code (sign-in, admin, demo mode) is still in `app.js`/`api.js`, switched off by `LOCAL`. |
 | Owner guide (Hebrew) | `SETUP.md` | Setup, admin, lockout, emergency unlock. |
 
-Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js` (local storage backend; also the unused Supabase RPC and demo backends), `js/match.js` (lenient answer checking), `js/config.js` (`LOCAL` switch; the old URL + publishable key). `grammar.html` and `booklet.html` keep their scripts in `js/grammar_page.js` and `js/booklet_page.js`.
+Frontend files: `index.html` (layout + CSS tokens), `js/app.js` (UI), `js/api.js` (local storage backend; also the unused Supabase RPC and demo backends), `js/match.js` (lenient answer checking), `js/srs.js` (card scheduling), `js/config.js` (`LOCAL` switch; the old URL + publishable key). `grammar.html` and `booklet.html` keep their scripts in `js/grammar_page.js` and `js/booklet_page.js`.
 
 ## Security
 

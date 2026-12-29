@@ -114,14 +114,14 @@
   };
 
   // ---------- local backend (no server, no accounts) ----------
-  const LKEY = 'fa-local-progress';   // item id -> {status, correct, wrong, updated_at}
+  const LKEY = 'fa-local-progress';   // item id -> {status, correct, wrong, updated_at, s: schedule of the cards, see srs.js}
   const localLoad = () => { try { return JSON.parse(localStorage.getItem(LKEY)) || {}; } catch (e) { return {}; } };
   const localStore = p => { try { localStorage.setItem(LKEY, JSON.stringify(p)); } catch (e) { throw new ApiError('NO_STORAGE'); } };
   const local = {
     async getProgress() { return Object.entries(localLoad()).map(([item_id, p]) => ({ item_id, ...p })); },
     async saveProgress(t, items) {
       const p = localLoad();   // read again every time: another tab may have saved in between
-      for (const it of items) { const o = p[it.id] || { correct: 0, wrong: 0 }; p[it.id] = { status: it.status, correct: o.correct + (it.correct || 0), wrong: o.wrong + (it.wrong || 0), updated_at: new Date().toISOString() }; }
+      for (const it of items) { const o = p[it.id] || { correct: 0, wrong: 0 }; p[it.id] = { status: it.status, correct: o.correct + (it.correct || 0), wrong: o.wrong + (it.wrong || 0), updated_at: new Date().toISOString() }; if (it.s || o.s) p[it.id].s = it.s || o.s; }
       localStore(p); return items.length;
     },
     async resetMyProgress() { localStore({}); return null; },

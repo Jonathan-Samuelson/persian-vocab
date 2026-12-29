@@ -1,7 +1,7 @@
 // Persian vocabulary trainer: UI.
 (function () {
   'use strict';
-  const V = window.VOCAB, S = V.sources, Api = window.Api;
+  const V = window.VOCAB, S = V.sources, Api = window.Api, SRS = window.SRS;
   const ALL = [...V.words.map(x => ({ ...x, kind: 'word' })), ...V.verbs.map(x => ({ ...x, kind: 'verb' }))];
   const BY_ID = new Map(ALL.map(x => [x.id, x]));
   const ORDER_W = ['שם עצם', 'שם תואר', 'כינוי גוף / רמז', 'מילת יחס', 'מילת שאלה', 'מספר', 'נומרטיב (מילית מנייה)', 'תואר פועל / זמן', 'ימות השבוע', 'חודשים', 'מילות קישור וביטויים'];
@@ -54,7 +54,7 @@
     return name;
   }
   let session = Api.LOCAL ? { token: null, name: localName(), is_admin: false } : ls.get('fa-session', null);   // {token, name, is_admin}
-  let progress = new Map();                      // id -> {status, correct, wrong}
+  let progress = new Map();                      // id -> {status, correct, wrong, s: card schedule (srs.js)}
   let pending = new Map();                       // id -> {id, status, correct, wrong} not yet saved
   let banner = null;
   const app = $('#app');
@@ -64,15 +64,21 @@
     clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 2200);
   }
   const statusOf = id => (progress.get(id) || {}).status || 0;
+  const schedOf = id => (progress.get(id) || {}).s || null;
 
   // ---------- saving ----------
-  function record(id, ok) {
+  // rating: 1 did not know, 2 vaguely, 3 knew, 4 easily. Only 3 and 4 make the word "known" (✓).
+  // sched: the new schedule, from the cards only; the other practice modes leave the schedule as it was.
+  function record(id, rating, sched) {
+    const ok = rating > 1;
     const p = progress.get(id) || { status: 0, correct: 0, wrong: 0 };
-    p.status = ok ? 2 : 1; ok ? p.correct++ : p.wrong++;
+    p.status = rating > 2 ? 2 : 1; ok ? p.correct++ : p.wrong++;
+    if (sched) p.s = sched;
     progress.set(id, p);
     if (!session) return;   // guest: counts for this visit only, nothing is saved
     const q = pending.get(id) || { id, status: 1, correct: 0, wrong: 0 };
     q.status = p.status; ok ? q.correct++ : q.wrong++;
+    if (sched) q.s = sched;
     pending.set(id, q);
     ls.set('fa-pending-' + session.name, Array.from(pending.values()));
     scheduleFlush();
@@ -124,11 +130,11 @@
   }
   async function loadProgress() {
     const rows = await Api.getProgress(session.token);
-    progress = new Map((rows || []).map(r => [r.item_id, { status: r.status, correct: r.correct, wrong: r.wrong }]));
+    progress = new Map((rows || []).map(r => [r.item_id, { status: r.status, correct: r.correct, wrong: r.wrong, s: r.s }]));
     // Re-apply answers that were saved in the browser but never reached the server.
     const saved = ls.get('fa-pending-' + session.name, []);
     pending = new Map(saved.map(x => [x.id, x]));
-    for (const q of saved) { const p = progress.get(q.id) || { status: 0, correct: 0, wrong: 0 }; p.status = q.status; p.correct += q.correct; p.wrong += q.wrong; progress.set(q.id, p); }
+    for (const q of saved) { const p = progress.get(q.id) || { status: 0, correct: 0, wrong: 0 }; p.status = q.status; p.correct += q.correct; p.wrong += q.wrong; if (q.s) p.s = q.s; progress.set(q.id, p); }
     if (pending.size) scheduleFlush();
   }
 
@@ -331,6 +337,20 @@
       .filter(x => s.which === 'all' || (s.which === 'unknown' ? statusOf(x.id) !== 2 : statusOf(x.id) === 1));
   }
 
+  // ---------- reviews that are due (Anki-style schedule) ----------
+  const dueItems = () => { const now = Date.now(); return ALL.filter(x => SRS.isDue(schedOf(x.id), now)); };
+  const wordsText = n => n === 1 ? 'מילה אחת' : `${n} מילים`;
+  const inDays = n => n <= 0 ? 'היום' : n === 1 ? 'מחר' : `בעוד ${SRS.daysText(n)}`;
+  function duePanel() {
+    const sched = ALL.filter(x => schedOf(x.id)); if (!sched.length) return '';
+    const n = dueItems().length;
+    if (n) return `<div class="panel due"><div><h2>חזרות להיום</h2><p class="muted">${n === 1 ? 'מילה אחת הגיעה' : `${n} מילים הגיעו`} לזמן החזרה, מכל המקורות.</p></div><button class="btn primary" id="p-due">התחל חזרה</button></div>`;
+    const now = Date.now(), first = Math.min(...sched.map(x => schedOf(x.id).due));
+    const day = SRS.dayStart(first), k = sched.filter(x => SRS.dayStart(schedOf(x.id).due) === day).length;
+    return `<div class="panel due"><div><h2>חזרות להיום</h2><p class="muted">אין כרגע מילים לחזרה. החזרה הבאה: ${inDays(SRS.daysBetween(now, first))}, ${wordsText(k)}.</p></div></div>`;
+  }
+  const startDue = s => startQuiz({ ...s, mode: 'cards', due: true }, shuffle(dueItems()));
+
   function renderPractice(el, sub) {
     if (sub === 'grammar') return renderGrammar(el);
     if (quiz) return renderQuiz(el);
@@ -345,6 +365,7 @@
     el.innerHTML = `
       ${practiceTabs('words')}
       <div class="stack" style="margin-top:14px">
+        ${duePanel()}
         <div class="panel">
           <h2>על מה לתרגל?</h2>
           <div class="row"><button class="btn small" id="p-all">כל המקורות</button><button class="btn small" id="p-none">נקה הכול</button></div>
@@ -356,7 +377,7 @@
             <div class="field"><label>שיטה</label>${seg('mode', [['cards', 'כרטיסיות'], ['mc', 'מבחן אמריקאי'], ['type', 'הקלדה']])}
               <span class="mode-note" id="mode-note"></span></div>
             <div class="field"><label>כיוון</label>${seg('dir', [['fa-he', 'פרסית ← עברית'], ['he-fa', 'עברית ← פרסית'], ['mix', 'מעורב']])}</div>
-            <div class="field"><label>אילו פריטים</label>${seg('which', [['unknown', 'מה שעוד לא ✓'], ['learning', 'רק מה שטעיתי בו'], ['all', 'הכול']])}</div>
+            <div class="field"><label>אילו פריטים</label>${seg('which', [['unknown', 'מה שעוד לא ✓'], ['learning', 'לא ידעתי או במעורפל'], ['all', 'הכול']])}</div>
             <div class="field"><label>סוג</label>${seg('kind', [['all', 'מילים ופעלים'], ['words', 'רק מילים'], ['verbs', 'רק פעלים']])}</div>
             <div class="field"><label>כמה בסבב</label>${seg('size', [['10', '10'], ['20', '20'], ['50', '50'], ['all', 'הכול']])}</div>
             <div class="field"><label>תעתיק מתחת למילה הפרסית</label>${seg('trmode', [['heb', 'עברי מנוקד'], ['latin', 'לטיני'], ['both', 'שניהם'], ['none', 'בלי']])}</div>
@@ -364,7 +385,7 @@
         </div>
         <div class="startbar"><button class="btn primary" id="p-start">התחל תרגול</button><span class="muted" id="p-count"></span></div>
       </div>`;
-    const NOTES = { cards: 'רואים מילה, הופכים את הכרטיס ומסמנים בעצמכם ✓ או ✗. השיטה המומלצת.', mc: 'בוחרים את התשובה הנכונה מתוך 4.', type: 'מקלידים את התשובה. טעות קטנה באות אחת או החלפת סדר של שתי אותיות עדיין נחשבת נכונה.' };
+    const NOTES = { cards: 'רואים מילה, הופכים את הכרטיס ומדרגים כמה ידעתם, כמו באנקי. הדירוג קובע מתי המילה תחזור. השיטה המומלצת.', mc: 'בוחרים את התשובה הנכונה מתוך 4. לא משנה את לוח החזרות של הכרטיסיות.', type: 'מקלידים את התשובה. טעות קטנה באות אחת או החלפת סדר של שתי אותיות עדיין נחשבת נכונה. לא משנה את לוח החזרות של הכרטיסיות.' };
     let fallback = false;   // the chosen filter leaves nothing, but the sources do have items: offer all of them
     function sync() {
       s.sources = $$('.srcgrid input:checked', el).map(i => i.value);
@@ -373,7 +394,7 @@
       const n = cnt[s.which];
       fallback = !n && cnt.all > 0;
       const take = k => s.size === 'all' ? k : Math.min(k, +s.size);
-      const why = s.which === 'learning' ? 'במקורות שבחרת אין עדיין פריטים שטעית בהם' : 'כבר סימנת ✓ את כל הפריטים במקורות שבחרת';
+      const why = s.which === 'learning' ? 'במקורות שבחרת אין פריטים שלא ידעת או שידעת במעורפל' : 'כבר סימנת ✓ את כל הפריטים במקורות שבחרת';
       $('#p-count').textContent = !s.sources.length ? 'בחר לפחות מקור אחד.'
         : n ? `${take(n)} פריטים בסבב (מתוך ${n} מתאימים)`
         : fallback ? `${why}, אז אפשר לתרגל את כולם: ${take(cnt.all)} פריטים בסבב (מתוך ${cnt.all}).`
@@ -389,6 +410,7 @@
     $$('.srcgrid input', el).forEach(i => i.onchange = sync);
     $$('[data-gall]', el).forEach(b => b.onclick = () => { $$('.srcgrid', el)[+b.dataset.gall].querySelectorAll('input').forEach(i => i.checked = true); sync(); });
     $$('[data-gnone]', el).forEach(b => b.onclick = () => { $$('.srcgrid', el)[+b.dataset.gnone].querySelectorAll('input').forEach(i => i.checked = false); sync(); });
+    if ($('#p-due')) $('#p-due').onclick = () => startDue(getSetup());
     $('#p-all').onclick = () => { $$('.srcgrid input', el).forEach(i => i.checked = true); sync(); };
     $('#p-none').onclick = () => { $$('.srcgrid input', el).forEach(i => i.checked = false); sync(); };
     $('#p-start').onclick = () => {
@@ -401,17 +423,35 @@
   function startQuiz(s, onlyItems) {
     let items = onlyItems || shuffle(pool(s));
     if (!onlyItems && s.size !== 'all') items = items.slice(0, +s.size);
+    if (!items.length) { quiz = null; route(); toast('אין עוד פריטים מתאימים להגדרות האלה'); return; }
     quiz = {
       s, total: items.length, queue: items.map(x => ({ x, dir: s.dir === 'mix' ? (Math.random() < .5 ? 'fa-he' : 'he-fa') : s.dir })),
       done: 0, right: 0, wrong: 0, missed: new Map(), repeats: new Map(), answered: false, flipped: false, finished: false,
+      learn: [], rates: [0, 0, 0, 0, 0],   // cards: words waiting for their next step in this round; how many times each rating was given
     };
     renderQuiz($('#view'));
   }
 
-  // After a wrong answer the item comes back a few cards later (at most twice per round).
+  // Cards, as in Anki: a word whose next step is in minutes comes back in this round when its time arrives (or right
+  // away, when no other word is left); a word whose next step is in days leaves the round.
+  function rate(r) {
+    const q = quiz, cur = q.queue.shift(), now = Date.now(), sched = SRS.next(schedOf(cur.x.id), r, now);
+    record(cur.x.id, r, sched);
+    q.rates[r]++; if (r < 3) q.missed.set(cur.x.id, cur.x);
+    if (sched.st === 'review') q.done++; else q.learn.push({ x: cur.x, dir: cur.dir, repeat: true, at: sched.due });
+    q.learn.sort((a, b) => a.at - b.at);
+    let i = q.learn.length && (q.learn[0].at <= now || !q.queue.length) ? 0 : -1;
+    if (i === 0 && !q.queue.length && q.learn.length > 1 && q.learn[0].x === cur.x) i = 1;   // not the same word twice in a row
+    if (i >= 0) q.queue.unshift(q.learn.splice(i, 1)[0]);
+    q.flipped = false;
+    if (!q.queue.length) { q.finished = true; flush(); }
+    renderQuiz($('#view'));
+  }
+
+  // The other modes: after a wrong answer the item comes back a few cards later (at most twice per round).
   function answer(ok) {
     const cur = quiz.queue.shift();
-    record(cur.x.id, ok);
+    record(cur.x.id, ok ? 3 : 1);
     if (ok) quiz.right++; else { quiz.wrong++; quiz.missed.set(cur.x.id, cur.x); }
     const r = quiz.repeats.get(cur.x.id) || 0;
     if (!ok && r < 2) { quiz.repeats.set(cur.x.id, r + 1); quiz.queue.splice(Math.min(3, quiz.queue.length), 0, { x: cur.x, dir: cur.dir, repeat: true }); }
@@ -434,6 +474,8 @@
     return out;
   }
 
+  const RATES = [['no', 'לא ידעתי'], ['vague', 'ידעתי במעורפל'], ['yes', 'ידעתי'], ['easy', 'ידעתי בקלות']];   // ratings 1-4
+
   function renderQuiz(el) {
     const q = quiz;
     if (q.finished) return renderSummary(el);
@@ -446,7 +488,7 @@
     let body = '';
     if (q.s.mode === 'cards') {
       body = `<div class="card flip" id="card" role="button" tabindex="0" aria-label="הפוך כרטיס">${promptHtml}${q.flipped ? answerHtml : '<div class="hint">לחצו על הכרטיס או על רווח כדי לראות את התשובה</div>'}</div>
-        ${q.flipped ? `<div class="marks"><button class="mark no" id="m-no">✗ לא ידעתי <small class="muted">(1)</small></button><button class="mark yes" id="m-yes">✓ ידעתי <small class="muted">(2)</small></button></div>` : ''}`;
+        ${q.flipped ? `<div class="marks rates">${RATES.map(([cls, text], i) => `<button class="mark ${cls}" data-r="${i + 1}"><span class="when">${SRS.label(SRS.next(schedOf(x.id), i + 1, Date.now()))}</span>${text}<kbd>${i + 1}</kbd></button>`).join('')}</div>` : ''}`;
     } else if (q.s.mode === 'mc') {
       if (!cur.opts) cur.opts = shuffle([x, ...distractors(x, dir)]);
       body = `<div class="card">${promptHtml}${q.answered ? meta : ''}</div>
@@ -472,14 +514,14 @@
         ${q.typed && q.typed.verdict !== 'wrong' ? '<div class="row"><button class="btn small" id="t-override-wrong">בעצם טעיתי, תחשב כשגוי</button></div>' : ''}`;
     }
     el.innerHTML = `<div class="quiz">
-      <div class="qtop"><span>${q.done} / ${q.total}</span><div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div><span>✓ ${q.right} · ✗ ${q.wrong}</span><button class="linkbtn" id="q-stop">סיום</button></div>
-      ${cur.repeat ? '<div class="hint">חוזרים על מילה שטעיתם בה</div>' : ''}
+      <div class="qtop"><span>${q.done} / ${q.total}</span><div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div><span>${q.s.mode === 'cards' ? `✓ ${q.rates[3] + q.rates[4]} · ~ ${q.rates[2]} · ✗ ${q.rates[1]}` : `✓ ${q.right} · ✗ ${q.wrong}`}</span><button class="linkbtn" id="q-stop">סיום</button></div>
+      ${cur.repeat ? `<div class="hint">${q.s.mode === 'cards' ? 'המילה חוזרת בסבב הזה' : 'חוזרים על מילה שטעיתם בה'}</div>` : ''}
       ${body}</div>`;
     $('#q-stop').onclick = () => { quiz.finished = true; flush(); renderQuiz(el); };
     if (q.s.mode === 'cards') {
       const flip = () => { if (!q.flipped) { q.flipped = true; renderQuiz(el); } };
       $('#card').onclick = flip;
-      if (q.flipped) { $('#m-no').onclick = () => answer(false); $('#m-yes').onclick = () => answer(true); }
+      $$('[data-r]', el).forEach(b => b.onclick = () => rate(+b.dataset.r));
     } else if (q.s.mode === 'mc') {
       $$('.choice', el).forEach(b => b.onclick = () => {
         if (q.answered) return;
@@ -510,9 +552,12 @@
     if (ev.target.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const q = quiz;
     if (q.s.mode === 'cards') {
-      if ((ev.key === ' ' || ev.key === 'Enter') && !q.flipped) { ev.preventDefault(); q.flipped = true; renderQuiz($('#view')); }
-      else if (q.flipped && ev.key === '1') answer(false);
-      else if (q.flipped && ev.key === '2') answer(true);
+      if (ev.repeat) return;   // a key held down must not rate word after word
+      const go = ev.key === ' ' || ev.key === 'Enter';
+      if (go && ev.target.closest && ev.target.closest('button,a')) return;   // let a focused button work
+      if (go && !q.flipped) { ev.preventDefault(); q.flipped = true; renderQuiz($('#view')); }
+      else if (go) { ev.preventDefault(); rate(3); }                          // as in Anki: space again = knew it
+      else if (q.flipped && /^[1-4]$/.test(ev.key)) rate(+ev.key);
     } else if (q.s.mode === 'mc') {
       if (!q.answered && /^[1-4]$/.test(ev.key)) { const b = $$('.choice')[+ev.key - 1]; if (b) b.click(); }
       else if (q.answered && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); const n = $('#next'); if (n) n.click(); }
@@ -520,25 +565,27 @@
   });
 
   function renderSummary(el) {
-    const q = quiz, n = q.right + q.wrong, acc = n ? Math.round(100 * q.right / n) : 0;
-    const missed = Array.from(q.missed.values());
+    const q = quiz, cards = q.s.mode === 'cards', n = q.right + q.wrong, acc = n ? Math.round(100 * q.right / n) : 0;
+    const missed = Array.from(q.missed.values()), left = cards ? q.learn.length + q.queue.filter(c => c.repeat).length : 0;
     el.innerHTML = `<div class="quiz summary">
       <div class="panel stack">
         <h2>סיכום הסבב</h2>
-        <div class="stats"><div class="stat"><b>${q.right}</b><span>תשובות נכונות</span></div><div class="stat"><b>${q.wrong}</b><span>טעויות</span></div><div class="stat"><b>${acc}%</b><span>דיוק</span></div></div>
-        ${session
+        ${cards ? `<div class="stats">${RATES.map(([cls, text], i) => `<div class="stat r-${cls}"><b>${q.rates[i + 1]}</b><span>${text}</span></div>`).join('')}</div>` : `<div class="stats"><div class="stat"><b>${q.right}</b><span>תשובות נכונות</span></div><div class="stat"><b>${q.wrong}</b><span>טעויות</span></div><div class="stat"><b>${acc}%</b><span>דיוק</span></div></div>`}
+        ${session && cards
+          ? `<p class="muted" style="margin:0">ההתקדמות נשמרה, וכל מילה תחזור במועד שלה ב"חזרות להיום".${left ? ` ${left === 1 ? 'מילה אחת עוד לא הסתיימה' : `${left} מילים עוד לא הסתיימו`}, ואפשר להמשיך משם כבר עכשיו.` : ''}</p>`
+          : session
           ? '<p class="muted" style="margin:0">ההתקדמות נשמרה. מילים שסימנתם ✓ בתשובה האחרונה עליהן מסומנות כ"ידוע".</p>'
           : '<p class="banner guest" style="margin:0">במצב אורח ההתקדמות לא נשמרת. כדי לשמור אותה ולהמשיך מאותה נקודה בפעם הבאה, <a href="#login">היכנסו</a> או <a href="#register">צרו משתמש</a>.</p>'}
-        ${missed.length ? `<h3>מילים לחזור עליהן</h3><div class="tbl"><table><tbody>${missed.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="hb">${esc(x.heb || '')}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}</td><td>${stBadge(statusOf(x.id))}</td></tr>`).join('')}</tbody></table></div>` : '<p>בלי טעויות. כל הכבוד!</p>'}
+        ${missed.length ? `<h3>מילים לחזור עליהן</h3><div class="tbl"><table><tbody>${missed.map(x => `<tr><td class="fa">${esc(x.fa)}</td><td class="hb">${esc(x.heb || '')}</td><td class="tr">${esc(x.tr)}</td><td>${esc(x.he)}</td><td>${stBadge(statusOf(x.id))}</td>${cards ? `<td class="muted">${schedOf(x.id).st === 'review' ? inDays(SRS.daysBetween(Date.now(), schedOf(x.id).due)) : 'היום'}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : q.done ? '<p>בלי טעויות. כל הכבוד!</p>' : ''}
         <div class="row">
-          ${missed.length ? '<button class="btn primary" id="s-again">תרגל שוב את הטעויות</button>' : ''}
-          <button class="btn ${missed.length ? '' : 'primary'}" id="s-new">סבב חדש</button>
+          ${missed.length ? `<button class="btn primary" id="s-again">${cards ? 'תרגל שוב את המילים האלה' : 'תרגל שוב את הטעויות'}</button>` : ''}
+          ${q.s.due && !dueItems().length ? '' : `<button class="btn ${missed.length ? '' : 'primary'}" id="s-new">${q.s.due ? 'המשך חזרות' : 'סבב חדש'}</button>`}
           <button class="btn" id="s-setup">חזרה להגדרות</button>
         </div>
       </div></div>`;
     const s = q.s;
     if (missed.length) $('#s-again').onclick = () => startQuiz(s, shuffle(missed));
-    $('#s-new').onclick = () => { quiz = null; startQuiz(s, null); if (!quiz.total) { quiz = null; route(); toast('אין עוד פריטים מתאימים להגדרות האלה'); } };
+    if ($('#s-new')) $('#s-new').onclick = () => { if (s.due) startDue(s); else startQuiz(s, null); };
     $('#s-setup').onclick = () => { quiz = null; route(); };
   }
 
@@ -811,9 +858,10 @@
         <div class="stat known"><b>${c.known}</b><span>ידועות</span></div>
         <div class="stat learning"><b>${c.learning}</b><span>בלמידה</span></div>
         <div class="stat"><b>${c.fresh}</b><span>עוד לא תרגלתי</span></div>
+        <div class="stat"><b>${dueItems().length}</b><span>לחזרה היום</span></div>
         <div class="stat"><b>${answers}</b><span>תשובות עד היום</span></div>
       </div>
-      <div class="panel"><h2>לפי מקור</h2><p class="muted" style="margin:0 0 6px">ירוק: ידוע (סימנתם ✓). צהוב: בלמידה (התשובה האחרונה הייתה ✗).</p>${progressBars(statusOf)}${Api.LOCAL ? '<p class="muted" style="margin:14px 0 0">ההתקדמות נשמרת בדפדפן הזה בלבד. ניקוי של נתוני הגלישה ימחק אותה, והיא לא עוברת למכשיר אחר.</p>' : ''}</div>
+      <div class="panel"><h2>לפי מקור</h2><p class="muted" style="margin:0 0 6px">ירוק: ידוע (בתשובה האחרונה ידעתם). צהוב: בלמידה (לא ידעתם, או ידעתם במעורפל).</p>${progressBars(statusOf)}${Api.LOCAL ? '<p class="muted" style="margin:14px 0 0">ההתקדמות נשמרת בדפדפן הזה בלבד. ניקוי של נתוני הגלישה ימחק אותה, והיא לא עוברת למכשיר אחר.</p>' : ''}</div>
       <div class="panel"><h2>איפוס</h2><p class="muted">מוחק את כל ההתקדמות שלך ומתחיל מחדש. אי אפשר לבטל את זה.</p>
         <div id="reset-area"><button class="btn danger" id="reset">אפס את ההתקדמות שלי</button></div></div>
     </div>`;

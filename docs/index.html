@@ -189,6 +189,15 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mark{border-radius:14px;padding:14px;font-size:1.1rem;font-weight:700;border:2px solid}
 .mark.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 .mark.yes{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.mark.vague{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.mark.easy{background:var(--lapis-soft);border-color:var(--lapis);color:var(--lapis)}
+.marks.rates{grid-template-columns:repeat(4,1fr);gap:8px}
+.rates .mark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;font-size:1rem;line-height:1.25;min-height:84px}
+.rates .when{font-size:.82rem;font-weight:600;white-space:nowrap}
+.rates kbd{font:400 .75rem var(--font-he);opacity:.8}
+.stat.r-no b{color:var(--bad)} .stat.r-vague b{color:var(--gold)} .stat.r-yes b{color:var(--good)} .stat.r-easy b{color:var(--lapis)}
+.panel.due{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--accent)}
+.panel.due h2,.panel.due p{margin:0}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .choice{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 12px;font-size:1.1rem;font-weight:600;min-height:60px;text-align:center}
 .choice.fa{font-family:var(--font-fa);font-size:1.4rem}
@@ -218,6 +227,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   td.src{min-width:7rem}
   .card .prompt.fa{font-size:2.1rem}
   .choices{grid-template-columns:1fr}
+  .marks.rates{gap:6px}
+  .rates .mark{font-size:.92rem;border-radius:12px}
   .prog{grid-template-columns:1fr auto}
   .prog .pbar{grid-column:1 / -1}
 }
@@ -233,6 +244,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <script src="js/vocab.js"></script>
 <script src="js/grammar_q.js"></script>
 <script src="js/match.js"></script>
+<script src="js/srs.js"></script>
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>
 </body>
